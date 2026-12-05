@@ -1,2 +1,2 @@
-# Spin Miner Empire 2.0 — Complete Redesign
-Обновление 1.7: загрузите все семь файлов в корень прежнего репозитория. Не очищайте данные сайта. Ключ spin-miner-empire-v1 и формулы экономики сохранены. GLB: оригинальные процедурно созданные модели машины, диска и переработчика, PBR-материалы. При ошибке загрузки используются прежние модели. Three.js и GLTFLoader требуют интернет. Продажа начисляет деньги сразу, конвейер визуализирует переработку. Новые скальные массивы декоративны, добыча по-прежнему отдельными разрушаемыми объектами. Проверка на iPhone необходима.
+# Spin Miner Empire 2.1
+Upload all files to the existing GitHub Pages root. Same save key and economic formulas as 2.0. Three procedural GLB vehicle variants; heavy purchase remains 500, pro appearance at power 8. Fullscreen depends on browser; iOS use Add to Home Screen. Ore transport and truck are visual only. Corridor length 600 before recycling.
