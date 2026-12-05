@@ -1,4 +1,4 @@
-# Spin Miner Empire 4.1 Professional Assets
+# Spin Miner Empire 4.2 Professional Assets
 
 # Spin Miner Empire 3.2 Premium Graphics
 
@@ -8,4 +8,7 @@
 Сохранены ключ spin-miner-empire-v1 и формулы 3.2. Добавлены визуальные уступы вне зоны движения, оборудование завода, оболочки минералов, материалы и интерфейс подключения rewarded ads. Реальный рекламный SDK не включён. Внешние ассеты не скачаны из-за отсутствия сетевого доступа; старые GLB сохранены. Для будущей интеграции: https://kenney.nl/assets/factory-kit и https://kenney.nl/assets/city-kit-industrial (CC0). Не включены в архив. Проверка на iPhone необходима. Перед обновлением экспортируйте сохранение через настройки.
 
 
-4.1: Kenney CC0 assets; original mining rig and simulation retained. Upload all files to the same GitHub Pages root. Save key unchanged.
+4.2: Kenney CC0 assets; original mining rig and simulation retained. Upload all files to the same GitHub Pages root. Save key unchanged.
+
+## 4.2
+Новая кабина, кристаллы, террасы, заводские конструкции, освещение и компактное меню. Экономика и ключ сохранения прежние. Проверен синтаксис JS; тест Safari необходим.

@@ -175,3 +175,42 @@ repeatAsset('kenney-factory-machine-window.glb',ngPlant,[[-8,10,0]],2,2.5);
 repeatAsset('kenney-factory-box-large.glb',world,[[-11,15,0],[-13,15,0]],1.2,1.2);
 repeatAsset('kenney-factory-conveyor-long-sides.glb',industrial,[[1,7,Math.PI/2]],5.5,.65);
 repeatAsset('kenney-car-delivery.glb',truck,[[0,0,0]],2.5,2,[...truck.children]);
+
+// 4.2 World Transformation: independent visual layer, original economy intact.
+const transformation=new T.Group();world.add(transformation);
+const asphalt=mat(0x39464d), concrete42=mat(0xb9b8a9), orange42=mat(0xf19b24), glass42=new T.MeshStandardMaterial({color:0x397b91,metalness:.45,roughness:.19});
+const box42=(w,h,d,x,y,z,m,p=transformation)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+// Raised shoulders and service yard, outside the existing collision footprint.
+for(const side of [-1,1]){box42(.45,.12,800,side*2.8,-.10,-385,concrete42);box42(58,.10,1.0,0,-.09,12+side*2.5,concrete42);}
+box42(22,.12,8,-10,-.12,12,asphalt);
+for(let i=0;i<8;i++){box42(.07,.025,2.4,-22+i*2.4,.015,14.4,warning);}
+// Connected processing campus: additional equipment on the existing factory footprint.
+const plant42=new T.Group();industrial.add(plant42);
+for(const x of [-7,-3.6]){box42(.17,3.8,.17,x,1.9,9.7,steel,plant42);box42(.17,3.8,.17,x,1.9,8.3,steel,plant42);}
+box42(4.1,.19,2.0,-5.3,3.85,9,orange42,plant42);
+repeatAsset('kenney-factory-machine-window.glb',plant42,[[-7.4,10.6,0]],1.8,2.2);
+repeatAsset('kenney-factory-box-large.glb',plant42,[[-8.2,11.3,0],[-9.5,11.3,0]],1.1,1.1);
+// Terrace faces, retaining walls and layered exposed strata beyond the playable area.
+const cliff42=new T.Group();world.add(cliff42);ngCliff.visible=false;quarryEdges.visible=false;
+const strata42=[mat(0x91634c),mat(0xb67e58),mat(0xd0a47b)];
+for(const side of [-1,1])for(let i=0;i<20;i++)for(let j=0;j<3;j++){const o=mesh(rockGeo,strata42[j],side*(30+j*3.1),.7+j*1.65,15-i*8,cliff42);o.scale.set(3.1,2.3+j*.6,5.4);o.rotation.y=i*1.7+j;}
+// Shared roadside fixtures.
+const poleGeo42=new T.CylinderGeometry(.065,.1,3.4,8), lightGeo42=new T.BoxGeometry(.52,.12,.28), lightMat42=new T.MeshStandardMaterial({color:0xffe6a3,emissive:0xffd184,emissiveIntensity:.6});
+for(let i=0;i<16;i++){const x=i%2?3.5:-3.5,z=16-Math.floor(i/2)*10;mesh(poleGeo42,steel,x,1.7,z,transformation);box42(.7,.08,.08,x-Math.sign(x)*.25,3.35,z,steel);mesh(lightGeo42,lightMat42,x-Math.sign(x)*.55,3.3,z,transformation);}
+// New cab and chassis, with original functional rotor, cargo bed and moving tracks.
+const cab42=new T.Group();rig.add(cab42);
+box42(1.62,.36,1.68,0,.57,0,orange42,cab42);box42(1.06,.68,.82,0,1.06,-.22,glass42,cab42);box42(1.22,.13,.98,0,1.46,-.22,orange42,cab42);
+for(const x of [-.54,.54]){for(const z of [-.61,.17])box42(.08,.72,.08,x,1.07,z,dark,cab42);box42(.12,.25,1.55,x*1.55,.65,0,steel,cab42);box42(.19,.12,.14,x,.82,-.84,lightMat42,cab42);}
+for(let i=0;i<7;i++)box42(.09,.07,.35,-.42+i*.14,.83,.36,dark,cab42);
+for(const x of [-.72,.72]){const exhaust=mesh(new T.CylinderGeometry(.075,.075,.65,10),steel,x,1.1,.36,cab42);box42(.13,.08,.13,x,1.46,.36,dark,cab42);}
+// Mineral clusters retain original hit points, type, value and collision position.
+const gem42=new T.CylinderGeometry(0,.27,.85,5), gemBase42=new T.CylinderGeometry(.27,.20,.38,5);
+const decorated42=new WeakSet();function decorate42(){for(const r of rocks){if(decorated42.has(r.o))continue;decorated42.add(r.o);if(r.type>2){for(let i=0;i<3;i++){const g=new T.Group();g.position.set(Math.sin(i*2.4)*.38,.26,Math.cos(i*2.4)*.38);g.rotation.z=(i-1)*.35;mesh(gemBase42,rockMats[r.type],0,.12,0,g);mesh(gem42,rockMats[r.type],0,.72,0,g);r.o.add(g);}}}}
+rockMats.slice(3).forEach(m=>{m.roughness=.22;m.metalness=.38;m.emissiveIntensity=.08;});
+// Workers gain visible safety equipment and walking motion without changing production.
+const legs42=[];for(const g of workerModels){const pair=[];for(const x of [-.12,.12])pair.push(box42(.13,.28,.14,x,.16,0,dark,g));legs42.push(pair);mesh(new T.SphereGeometry(.22,12,8),orange42,0,.91,0,g);box42(.39,.13,.3,0,.77,0,warning,g);}
+const worldFrame42=redesign;let decorClock42=0;redesign=function(dt,t){worldFrame42(dt,t);vehicleModels.forEach(o=>o.visible=false);fallbackRig.forEach(o=>o.visible=false);cab42.scale.set(s.vehicle?1.08:1,1,1);cliff42.position.z=Math.min(0,Math.floor(rig.position.z/140)*140);sun.intensity=2.15;sun.color.setHex(0xffefd7);legs42.forEach((pair,i)=>pair.forEach((o,j)=>o.rotation.x=Math.sin(t*.009+i+j*Math.PI)*.45));decorClock42+=dt;if(decorClock42>.5){decorClock42=0;decorate42();}};
+scene.children.filter(o=>o.isHemisphereLight).forEach(o=>{o.intensity=1.65;o.groundColor.setHex(0xa6b7c8)});renderer.toneMappingExposure=1.06;
+// Compact HUD: secondary actions stay accessible in one menu.
+const more42=document.createElement('button');more42.id='more42';more42.textContent='☰ Меню';$('bonus').after(more42);for(const id of ['garage','tasks','settings','bonus'])$(id).classList.add('secondary42');more42.onclick=()=>panel('Меню шахты',p=>{for(const [id,label] of [['garage','Гараж'],['tasks','Задания'],['settings','Настройки'],['bonus','Бонус ×2']])action(p,label,()=>{$('panel').hidden=true;$(id).click()},$(id).disabled);});
+decorate42();
