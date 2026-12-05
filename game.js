@@ -86,7 +86,12 @@ function importSave(){const input=document.createElement('input');input.type='fi
 // 2.0: independent GLB assets with fallback to the original geometry.
 const loader=new GLTFLoader();
 const modelStatus={};
-function installModel(file,parent,hide,position){loader.load('./'+file,g=>{const model=g.scene;model.position.copy(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);});}
+const assetMap={};
+for(let i=0;i<10;i++)assetMap['facility-'+(i+1)+'.glb']=['kenney-city-building-'+String.fromCharCode(97+i)+'.glb',4.2,3.8];
+Object.assign(assetMap,{'haul.glb':['kenney-car-truck.glb',2.5,2.1],'loader.glb':['kenney-car-truck-flat.glb',2.5,2.1],'processor.glb':['kenney-factory-machine-fortified.glb',2.6,2.2],'tank.glb':['kenney-city-detail-tank-large.glb',2.5,3]});
+function fitAsset(model,width,height){model.updateMatrixWorld(true);const b=new T.Box3().setFromObject(model),sz=b.getSize(new T.Vector3());const scale=Math.min(width/Math.max(sz.x,sz.z,.001),height/Math.max(sz.y,.001));model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);b.setFromObject(model);const c=b.getCenter(new T.Vector3());model.position.set(-c.x,-b.min.y,-c.z);}
+
+function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file,g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
 const retained=new Set([rotor,bed,beacon,lamp,extra,armor,...tracks.map(t=>t.o)]);
 const vehicleModels=[];const fallbackRig=rig.children.filter(o=>!retained.has(o));
 for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file,g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
@@ -159,3 +164,14 @@ for(const side of [-1,1])for(let i=0;i<24;i++)for(let j=0;j<3;j++){const o=mesh(
 const ngFrame=redesign;redesign=function(dt,t){ngFrame(dt,t);ngCliff.position.z=Math.min(0,Math.floor(rig.position.z/140)*140);ngWheel.rotation.y+=dt*(oreQueue||batches.length?4:.3);sun.intensity=2.65+.15*Math.sin(t*.00008);};
 // Optional rewarded-ad provider: no real ads or rewards on failed playback.
 const demoBonus=$('bonus').onclick; $('bonus').onclick=async()=>{if(!window.spinMinerAds?.showRewarded){demoBonus?.();return;}if($('bonus').disabled)return;$('bonus').disabled=true;try{const earned=await window.spinMinerAds.showRewarded();if(earned===true)demoBonus?.();else notify('Реклама не завершена');}catch{notify('Реклама недоступна');}finally{ui();}};
+
+// 4.1: shared Kenney scenery, original simulation unchanged.
+function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file,g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
+const newNature=new T.Group();scenery.add(newNature);
+const oldTrees=scenery.children.filter(o=>o.geometry===treeGeo||o.geometry===trunkGeo||o===foliage||o===trunks);
+for(let k=0;k<3;k++){const points=[];for(let i=k;i<24;i+=3)for(const side of [-1,1])points.push([side*(27+i%3),17-i*7,i*.8]);repeatAsset('kenney-nature-'+['tree_default','tree_detailed','tree_cone'][k]+'.glb',newNature,points,3.2,5,k===0?oldTrees:[]);}
+for(let k=0;k<3;k++){const points=[];for(let i=k;i<24;i+=3)for(const side of [-1,1])points.push([side*33,15-i*7,i*.9]);repeatAsset('kenney-nature-rock_large'+['A','B','C'][k]+'.glb',newNature,points,6,4);}
+repeatAsset('kenney-factory-machine-window.glb',ngPlant,[[-8,10,0]],2,2.5);
+repeatAsset('kenney-factory-box-large.glb',world,[[-11,15,0],[-13,15,0]],1.2,1.2);
+repeatAsset('kenney-factory-conveyor-long-sides.glb',industrial,[[1,7,Math.PI/2]],5.5,.65);
+repeatAsset('kenney-car-delivery.glb',truck,[[0,0,0]],2.5,2,[...truck.children]);
