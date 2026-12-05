@@ -1,2 +1,2 @@
-# Spin Miner Empire 3.0 — New World
-Upload all files to the existing GitHub Pages repository root. Three.js CDN requires internet. Existing localStorage key and economic formulas retained. New wide quarry, campus and vehicle assets. Buildings and fleet are decorative; processing retains immediate sale accounting. Browser/device testing required.
+# Spin Miner Empire 3.1 — Visual Revolution
+Upload all files to repository root. Existing save key and economic formulas retained. New camera, screen-relative controls, original procedural GLB models and scenery. Device testing required. Buildings remain decorative; ads are demo only.
