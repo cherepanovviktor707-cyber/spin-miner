@@ -1,2 +1,3 @@
-# Spin Miner Empire 3.1 — Visual Revolution
-Upload all files to repository root. Existing save key and economic formulas retained. New camera, screen-relative controls, original procedural GLB models and scenery. Device testing required. Buildings remain decorative; ads are demo only.
+# Spin Miner Empire 3.2 Premium Graphics
+
+Загрузите все файлы в корень существующего репозитория GitHub Pages. Ключ сохранения и формулы экономики версии 3.1 сохранены. Three.js загружается через CDN. 20 процедурных GLB, препятствия для ручного движения, декоративные уступы и механизмы, кнопки масштаба. Проверка на iPhone необходима.
