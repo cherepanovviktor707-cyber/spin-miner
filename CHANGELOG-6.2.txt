@@ -1,0 +1,2 @@
+6.2 Industrial Evolution
+Preserves 6.1 save key and economic formulas. Adds collision footprint checks, deeper quarry ramps, biome palettes and ice scenery, scenic switchback, rail loading gantry, industrial annexes, traffic, second excavator, smoke, signage and night emissive lighting. Existing corrected Kenney assets retained. Scenic switchback is not a playable road. Runtime and iPhone performance not verified; no claim of full completion of all 18 items. Existing CDN dependency retained.
