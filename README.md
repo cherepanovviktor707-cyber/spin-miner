@@ -18,3 +18,6 @@ See CHANGELOG-7.0.txt. New economy rates are provisional.
 
 ## 7.1
 See CHANGELOG-7.1.txt. Upload all root files. Keep the same GitHub Pages origin and Safari storage.
+
+## 7.3 Next Level
+See CHANGELOG-7.3.txt. Upload extracted files to the same repository; export save first.
