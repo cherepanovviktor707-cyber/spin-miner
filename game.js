@@ -91,10 +91,10 @@ for(let i=0;i<10;i++)assetMap['facility-'+(i+1)+'.glb']=['world5-building-'+['k'
 Object.assign(assetMap,{'haul.glb':['kenney-car-truck.glb',2.5,2.1],'loader.glb':['kenney-car-truck-flat.glb',2.5,2.1],'processor.glb':['kenney-factory-machine-fortified.glb',2.6,2.2],'tank.glb':['kenney-city-detail-tank-large.glb',2.5,3]});
 function fitAsset(model,width,height){model.updateMatrixWorld(true);const b=new T.Box3().setFromObject(model),sz=b.getSize(new T.Vector3());const scale=Math.min(width/Math.max(sz.x,sz.z,.001),height/Math.max(sz.y,.001));model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);b.setFromObject(model);const c=b.getCenter(new T.Vector3());model.position.set(-c.x,-b.min.y,-c.z);}
 
-function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file+'?v=530',g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
+function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file+'?v=600',g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
 const retained=new Set([rotor,bed,beacon,lamp,extra,armor,...tracks.map(t=>t.o)]);
 const vehicleModels=[];const fallbackRig=rig.children.filter(o=>!retained.has(o));
-for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file+'?v=530',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
+for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file+'?v=600',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
 installModel('cutter.glb',rotor,[...rotor.children],new T.Vector3());
 installModel('processor.glb',industrial,industrial.children.filter(o=>o!==hopper&&o.position.x<-3.5&&o.position.z>5),new T.Vector3(-5,0,7));
 hopper.visible=false;base.visible=false;
@@ -166,7 +166,7 @@ const ngFrame=redesign;redesign=function(dt,t){ngFrame(dt,t);ngCliff.position.z=
 const demoBonus=$('bonus').onclick; $('bonus').onclick=async()=>{if(!window.spinMinerAds?.showRewarded){demoBonus?.();return;}if($('bonus').disabled)return;$('bonus').disabled=true;try{const earned=await window.spinMinerAds.showRewarded();if(earned===true)demoBonus?.();else notify('Реклама не завершена');}catch{notify('Реклама недоступна');}finally{ui();}};
 
 // 4.1: shared Kenney scenery, original simulation unchanged.
-function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file+'?v=530',g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,file==='world5-catwalk-straight.glb'?4.32:0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
+function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file+'?v=600',g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,file==='world5-catwalk-straight.glb'?4.32:0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
 const newNature=new T.Group();scenery.add(newNature);
 const oldTrees=scenery.children.filter(o=>o.geometry===treeGeo||o.geometry===trunkGeo||o===foliage||o===trunks);
 for(let k=0;k<3;k++){const points=[];for(let i=k;i<24;i+=3)for(const side of [-1,1])points.push([side*(27+i%3),17-i*7,i*.8]);repeatAsset('kenney-nature-'+['tree_default','tree_detailed','tree_cone'][k]+'.glb',newNature,points,3.2,5,k===0?oldTrees:[]);}
@@ -287,3 +287,42 @@ const seam53=new WeakSet();const seamGeo53=new T.IcosahedronGeometry(.17,0);func
 const debris53=[];const debrisGeo53=new T.IcosahedronGeometry(.09,0);const burstBefore53=burst;burst=function(p,m){burstBefore53(p,m);for(let i=0;i<5&&debris53.length<40;i++){const o=mesh(debrisGeo53,m,p.x,.5,p.z);o.castShadow=false;debris53.push({o,v:new T.Vector3(Math.cos(i*2.4)*2,2+i*.3,Math.sin(i*2.4)*2),life:.8});}};
 for(const g of workerModels){box53(g,.32,.38,.16,0,.49,.18,orange42);box53(g,.32,.06,.17,0,.49,.19,warning);}
 const previous53=redesign;let clock53=0;redesign=function(dt,t){previous53(dt,t);boom53.rotation.y=Math.sin(t*.00035)*.8;hook53.position.y=.35*Math.sin(t*.001);sun.intensity=1.85+.22*Math.sin(t*.000025);sun.shadow.radius=4;for(const {o,i} of tread53){const a=(i/18+trackPhase)%1*2*Math.PI;o.position.z=Math.cos(a)*.83;o.position.y=.27+Math.sin(a)*.22;o.rotation.x=a;}for(let i=debris53.length-1;i>=0;i--){const a=debris53[i];a.life-=dt;a.v.y-=dt*8;a.o.position.addScaledVector(a.v,dt);a.o.rotation.x+=dt*6;if(a.life<=0||a.o.position.y<0){scene.remove(a.o);debris53.splice(i,1);}}clock53+=dt;if(clock53>.5){clock53=0;seams53();}};
+
+// 6.0 Living World: terrain envelope, separate logistics district and day cycle.
+const living6=new T.Group();scene.add(living6);
+for(const g of [detail53,cliff42,scenery,quarryEdges,quarry5])g.visible=false;
+// Keep the tested mining floor and collision coordinates; build continuous terrain around it.
+const terrain6=new T.PlaneGeometry(180,850,90,170);terrain6.rotateX(-Math.PI/2);
+const tp6=terrain6.attributes.position, colors6=[];const col6=new T.Color();
+for(let i=0;i<tp6.count;i++){const x=tp6.getX(i),z=tp6.getZ(i)-385;const edge=Math.max(0,Math.abs(x)-28, z-20);const h=edge<1?-.82:Math.min(18,Math.floor(edge/5)*1.8)+Math.sin(z*.09+x*.13)*Math.min(edge*.13,3)+Math.cos(z*.035-x*.2)*Math.min(edge*.08,2);tp6.setXYZ(i,x,h,z);col6.setHex(edge<6?0xb58a60:edge<19?0x98704e:0x777e56);col6.multiplyScalar(.9+.1*Math.sin(z*.4+x));colors6.push(col6.r,col6.g,col6.b);}
+terrain6.setAttribute('color',new T.Float32BufferAttribute(colors6,3));terrain6.computeVertexNormals();const land6=mesh(terrain6,new T.MeshStandardMaterial({vertexColors:true,roughness:1}),0,0,0,living6);land6.castShadow=false;
+scene.background.setHex(0x9eafba);scene.fog.color.setHex(0x9eafba);scene.fog.near=55;scene.fog.far=105;camera.far=150;camera.updateProjectionMatrix();
+const B6=(p,w,h,d,x,y,z,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+const dummy6=new T.Object3D();function instances6(geo,material,points){const o=new T.InstancedMesh(geo,material,points.length);points.forEach(([x,y,z,sx,sy,sz,a],i)=>{dummy6.position.set(x,y,z);dummy6.scale.set(sx,sy,sz);dummy6.rotation.set(0,a||0,0);dummy6.updateMatrix();o.setMatrixAt(i,dummy6.matrix)});o.receiveShadow=true;living6.add(o);return o;}
+const cliffs6=[],trees6=[],trunks6=[];for(let i=0;i<160;i++){const z=18-i*4;for(const side of [-1,1]){const x=side*(32+Math.sin(i*1.7)*1.3);cliffs6.push([x,1.3,z,3.8,2.7,3.1,i]);if(i%3===0){const tx=side*40;trees6.push([tx,7,z,1.4,2.5,1.4,i]);trunks6.push([tx,5,z,.24,1.7,.24,0]);}}}instances6(rockGeo,mat(0x987052),cliffs6);instances6(new T.ConeGeometry(1,2,7),mat(0x496e46),trees6);instances6(new T.CylinderGeometry(1,1,1,6),trunkMat,trunks6);
+// Scenic winding haul road outside the mining lanes, on the lower bench.
+const curve6=new T.CatmullRomCurve3(Array.from({length:65},(_,i)=>new T.Vector3(30+Math.sin(i*.65)*1.1,1.9,18-i*10)));const road6=mesh(new T.TubeGeometry(curve6,256,.75,4,false),asphalt,0,0,0,living6);road6.castShadow=false;
+// Rear logistics extension: no obstruction to the existing unloading trigger at (6.7,6.7).
+const yard6=new T.Group();living6.add(yard6);B6(yard6,48,.15,9,0,-.06,23,concrete5);
+repeatAsset('world5-building-p.glb',yard6,[[-16,24,0]],6,4.5);repeatAsset('world5-building-n.glb',yard6,[[15,24,0]],6,4.5);repeatAsset('world5-water-tower.glb',yard6,[[-23,23,0]],3,7);
+repeatAsset('kenney-nature-tree_detailed.glb',living6,[[-24,20,0],[24,20,1],[-20,28,2],[20,28,0]],3,4);
+for(const x of [-10,10]){B6(yard6,5,.06,5,x,.04,23,asphalt);for(let i=0;i<5;i++)B6(yard6,.12,.025,4,x-2+i,.09,23,warning);}
+// Railway and animated freight consist on a separate rear corridor.
+for(const z of [29.3,30.7])B6(yard6,76,.12,.1,0,.13,z,steel);
+instances6(new T.BoxGeometry(.24,.1,2),trunkMat,Array.from({length:120},(_,i)=>[-38+i*.64,.06,30,1,1,1,0]));
+const train6=new T.Group();living6.add(train6);for(let i=0;i<4;i++){const x=i*4;B6(train6,3.6,.3,1.7,x,.45,0,dark);B6(train6,3.3,1.35,1.6,x,1.25,0,i===0?amber51:mat(0x526d7c));if(i===0)B6(train6,1.1,.65,1.65,x-.8,2.1,0,glass51);for(const dx of [-1.1,1.1])for(const z of [-.8,.8]){const w=mesh(new T.CylinderGeometry(.34,.34,.15,10),dark,x+dx,.34,z,train6);w.rotation.x=Math.PI/2;}}
+const hauler6=new T.Group();living6.add(hauler6);installModel('kenney-car-truck.glb',hauler6,[],new T.Vector3());
+// Retain the proven cutter and cargo; add hydraulic arms and protective details.
+for(const x of [-.74,.74]){const arm=B6(shell51,.17,.19,1.3,x,.7,-.85,steel);arm.rotation.x=.15;B6(shell51,.22,.28,.5,x,.65,-1.15,amber51);B6(shell51,.08,.42,.55,x,1.15,-.25,dark);}
+const head6=new T.SpotLight(0xffe6b5,0,12,.48,.65,1.5);head6.position.set(0,1.05,-.85);head6.target.position.set(0,0,-8);rig.add(head6,head6.target);
+// Move decorative overhead equipment off the drive-through lane, keeping processing logic intact.
+crane53.visible=true;living6.add(crane53);crane53.position.set(-11,0,22);plant42.position.z+=2.5;plant42.visible=true;
+const hemi6=scene.children.find(o=>o.isHemisphereLight);const prior6=redesign;let day6=0;let hud6=0;const dayLabel6=document.createElement('span');dayLabel6.id='day6';document.querySelector('header').append(dayLabel6);
+redesign=function(dt,t){prior6(dt,t);day6=(day6+dt/240)%1;const daylight=.5+.5*Math.cos(day6*Math.PI*2);sun.intensity=.22+1.85*daylight;hemi6.intensity=.48+.85*daylight;sun.color.setHex(daylight>.45?0xffefd7:0xb5c9ff);head6.intensity=s.quality?(1-daylight)*35:0;lamp.intensity=(1-daylight)*5;scene.background.setRGB(.10+.48*daylight,.15+.48*daylight,.24+.46*daylight);scene.fog.color.copy(scene.background);train6.position.set(-32+(t*.003%64),0,30);hauler6.position.set(-22+(t*.002%44),0,23);hauler6.rotation.y=Math.PI/2;hud6+=dt;if(hud6>.5){hud6=0;dayLabel6.textContent=daylight>.55?'☀ День':'☾ Ночь';}};
+// Restore useful factory details without the old boundary blocks.
+for(const o of [...detail53.children])if(o.geometry?.type==='TubeGeometry') {living6.add(o);o.position.z+=3;}
+// Low shrubs on the rear landscaped strip, outside vehicle paths.
+instances6(new T.IcosahedronGeometry(.5,0),mat(0x63814b),Array.from({length:48},(_,i)=>[(i%2?1:-1)*(12+i%12),.3,27+Math.sin(i)*.7,1,.65,1,i]));
+for(const g of workerModels){for(const x of [-.21,.21])B6(g,.09,.28,.09,x,.62,0,amber51);}
+// Limit resolution on mobile while retaining the existing quality toggle.
+const qualityBefore6=quality;quality=function(){qualityBefore6();renderer.setPixelRatio(Math.min(devicePixelRatio,s.quality?1.35:1));resize();};quality();
