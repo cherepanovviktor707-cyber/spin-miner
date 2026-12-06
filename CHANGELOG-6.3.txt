@@ -1,0 +1,2 @@
+6.3 Advanced World
+Deeper continuous quarry terraces, mountain mesh, winter trees, decorative ice ponds, snow particles, denser ore, vehicle details and moving track plates, excavator arm animation, decorative loaded freight truck, extra industrial assets, map ore colors and road, terrain-following camera and trails. Existing Kenney assets, economy and save key retained. No new economic logistics, no entirely new GLB vehicle, no device performance or visual verification. CDN required.

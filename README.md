@@ -9,3 +9,6 @@
 
 ## Terrain & Industry
 See CHANGELOG-6.2.txt for scope and limitations.
+
+## 6.3 Advanced World
+See CHANGELOG-6.3.txt. Runtime verification on iPhone required.
