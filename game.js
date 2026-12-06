@@ -502,3 +502,25 @@ const oldGarage73=$('garage').onclick;$('garage').onclick=()=>{oldGarage73();con
 const prev73=redesign;let hud73=0;redesign=function(dt,t){prev73(dt,t);terrainMat73.color.copy(fm61.color);terrainMat73.bumpMap=bump53;terrainMat73.bumpScale=.15;const night=(1-Math.cos(day6*Math.PI*2))/2;light73.emissiveIntensity=night*2.5;for(const l of lamps73)l.intensity=s.quality?night*28:0;annex73.visible=s.plant70>=3&&rig.position.z>-45;const ai=obstacles.indexOf(annexObstacle73);if(annex73.visible&&ai<0)obstacles.push(annexObstacle73);if(!annex73.visible&&ai>=0)obstacles.splice(ai,1);for(const o of trails)if(o.visible)o.position.y=height61(o.position.x,o.position.z)-.175;for(const o of cargo73)o.visible=s.stock70>0;for(const {o,i,j} of belts72){o.rotation.y=t*.002+j;o.position.y=1+.08*Math.sin(t*.004+j);}
 if(t-hud73>1000){hud73=t;for(const {m,c,tex} of signs73){if(!m.g.visible)continue;const q=c.getContext('2d');q.clearRect(0,0,256,64);q.fillStyle='#15313c';q.fillRect(0,0,256,64);q.fillStyle='#fff';q.font='bold 22px sans-serif';q.textAlign='center';q.fillText(labels73[m.type]+' '+(m.i+1),128,25);q.font='17px sans-serif';q.fillStyle='#b9f4d0';q.fillText(m.type===0?'+4.8 / мин базовый':m.type===1?'Перевозка':m.type===2?'Отгрузка':'Расширение',128,49);tex.needsUpdate=true;}}
 };
+
+// 8.0: unified quarry elevation, instanced scenery and industrial visual upgrades.
+const world80=new T.Group();scene.add(world80);
+const baseHeight80=height61;
+height61=function(x,z){const edge=Math.max(0,Math.abs(x)-32,z-130,-z-770);const f=T.MathUtils.smoothstep(edge,0,20);return baseHeight80(x,z)+f*(5+3*Math.sin(z*.09+x*.16)+2*Math.cos(z*.13-x*.21))+Math.min(14,edge*.16);};
+for(let i=0;i<p73.count;i++){const x=p73.getX(i),z=p73.getZ(i);p73.setY(i,height61(x,z)-.2);const f=.78+.12*Math.sin(x*.31+z*.17)**2+.1*Math.cos(z*.11+x*.19)**2;colors73.set([f,f,f],i*3);}
+p73.needsUpdate=true;geo73.attributes.color.needsUpdate=true;geo73.computeVertexNormals();geo73.computeBoundingSphere();
+for(const r of rocks)r.o.position.y=.35+height61(r.o.position.x,r.o.position.z);
+const cliffMat80=mat(0x887568),ridgePoints80=[],gravelPoints80=[];
+for(let i=0;i<180;i++)for(const side of [-1,1]){const z=15-i*4.3,x=side*(39+7*Math.sin(i*1.73));ridgePoints80.push([x,height61(x,z)+.8,z,2.4+i%4,2+i%5,2.8+i%3,i*1.7]);const xx=side*(28+Math.sin(i*2.4)*2);gravelPoints80.push([xx,height61(xx,z),z,.4,.3,.5,i]);}
+world80.add(instances6(rockGeo,cliffMat80,ridgePoints80));world80.add(instances6(rockGeo,cliffMat80,gravelPoints80));
+// Detailed Kenney vegetation follows the actual terrain instead of floating above it.
+const vegetation80=new T.Group();world80.add(vegetation80);
+repeatAsset('kenney-nature-tree_detailed.glb',vegetation80,Array.from({length:48},(_,i)=>[(i%2?1:-1)*(46+i%5*2),20-i*15,i*1.7]),3,4.5);
+const yard80=new T.Group();world80.add(yard80);yard80.position.set(-24,0,102);
+B6(yard80,12,.18,12,0,-.08,0,concrete5);repeatAsset('world5-building-p.glb',yard80,[[0,0,0]],8,5);repeatAsset('kenney-factory-machine-fortified.glb',yard80,[[4,4,0]],2.5,2);
+for(let i=0;i<5;i++)B6(yard80,.15,.9,.15,-5+i*2,.45,6,amber51);
+const yardObstacle80={x:-24,z:102,hx:5,hz:5};
+const loading80=[];for(let i=1;i<4;i++){const o=B6(train6,2.4,.42,1.3,i*4,2.1,0,rockMats[3+i%3]);loading80.push(o);}
+const bucket80=B6(tip51,1.05,.24,.8,0,-1.7,0,steel);for(let i=0;i<4;i++)B6(tip51,.13,.22,.35,-.4+i*.26,-1.8,-.4,steel);
+const oldBurst80=burst;burst=function(p,m){oldBurst80(p,m);for(const d of dust){if(d.life>.5&&Math.abs(d.o.position.x-p.x)<.01&&Math.abs(d.o.position.z-p.z)<.01)d.o.position.y=height61(p.x,p.z)+.6;}};
+const previous80=redesign;let biome80=-1,quality80=-1;redesign=function(dt,t){previous80(dt,t);const b=(s.level-1)%4;if(b!==biome80){biome80=b;cliffMat80.color.setHex([0x89765b,0x985e43,0x9ebbc8,0x69527d][b]);}for(const g of vegetation80.children)g.position.y=height61(g.position.x,g.position.z);rig.position.y=height61(rig.position.x,rig.position.z)+.22;yard80.visible=s.land70>0&&rig.position.z>-45;const ix=obstacles.indexOf(yardObstacle80);if(yard80.visible&&ix<0)obstacles.push(yardObstacle80);if(!yard80.visible&&ix>=0)obstacles.splice(ix,1);loading80.forEach((o,i)=>{o.visible=s.rail70>0&&s.product70>i;o.scale.y=.5+.5*Math.min(1,s.product70/10);});if(quality80!==s.quality){quality80=s.quality;renderer.setPixelRatio(Math.min(devicePixelRatio,s.quality?1.35:1));} };

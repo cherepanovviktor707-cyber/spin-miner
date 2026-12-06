@@ -30,3 +30,6 @@ section{bottom:max(10px,env(safe-area-inset-bottom));padding:5px;gap:4px;border-
 #income71{position:absolute;right:12px;top:76px;color:#ffe29a;font-size:12px;background:#18303d;padding:4px 8px;border-radius:8px;pointer-events:none}
 /* 7.2 HUD: income is part of the cash block, never behind progress. */
 #income71{position:static;display:block;font-size:10px;padding:2px 0;background:none;text-align:center;color:#a8f0bd}header .cash{padding:7px 10px}#nav72{position:absolute;right:12px;top:230px;z-index:4;font-size:10px;min-height:32px;padding:5px 8px}#navText72{position:absolute;left:12px;top:150px;z-index:3;background:#142b36e8;padding:5px 8px;border-radius:8px;font-size:11px;pointer-events:none}
+
+/* 8.0 compact industrial HUD */
+header small{letter-spacing:.13em} section>button{border-radius:14px} #notice{font-size:12px} .cash{font-variant-numeric:tabular-nums} #panel{backdrop-filter:blur(12px)}
