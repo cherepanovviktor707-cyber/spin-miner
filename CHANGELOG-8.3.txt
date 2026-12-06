@@ -1,0 +1,2 @@
+8.3 Industrial Megapolis
+Additive changes: level-dependent roof modules, existing construction animation, animated doors, rear road grid, parking and fences, Kenney containers, train trim, visual loading, garage-area truck loop, enterprise income information and existing crossing gates. Original economy and storage key unchanged. Truck paths are scripted, not traffic simulation. No browser/iPhone runtime or performance benchmark performed.

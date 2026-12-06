@@ -574,3 +574,27 @@ const frame82=redesign;redesign=function(dt,t){frame82(dt,t);for(const m of modu
 annex73.visible=false;yard80.visible=false;plant72.visible=false;for(const b of [annexObstacle73,yardObstacle80]){const i=obstacles.indexOf(b);if(i>=0)obstacles.splice(i,1);}
 trucks72.forEach((g,i)=>{g.visible=i<s.fleet70&&rig.position.z>-55;const u=(t*.0012+i*12)%120;g.position.set(u<60?1.5:-1.5,0,58+Math.min(u,120-u));});
 ring82.visible=!!selected82&&!$('panel').hidden&&selected82.g.visible;if(ring82.visible){ring82.position.set(selected82.b.x,.19,selected82.b.z);ring82.scale.setScalar(selected82.g.scale.x);if(t<focus82){const x=selected82.b.x,z=selected82.b.z;camera.position.lerp(new T.Vector3(x+11,19,z+15),Math.min(1,dt*5));camera.lookAt(x,0,z);}}};
+
+// 8.3 Industrial Megapolis: additive visual upgrade, unchanged economy and storage.
+const city83=new T.Group();scene.add(city83);
+const road83=(x,z,w,d)=>B6(city83,w,.08,d,x,.18,z,asphalt);
+for(const z of [73,107]){road83(0,z,29,5);for(let x=-12;x<=12;x+=4)if(Math.abs(x)>3)B6(city83,1.8,.025,.13,x,.235,z,warning);}
+for(const x of [-10,10]){road83(x,90,4,34);for(let z=77;z<105;z+=4)B6(city83,.12,.025,1.5,x,.235,z,warning);}
+const sites83=new Map();
+for(const m of modules71){const g=m.g,parts=[],doors=[];const color=[amber51,steel,amber51,grass][m.type];
+ for(let i=0;i<9;i++){const p=new T.Group();g.add(p);const y=3.4+Math.floor(i/3)*.65;const x=(i%3-1)*1.45;B6(p,1.3,.65,1.65,x,y,-.6,color);B6(p,1.05,.28,.06,x,y, .24,window71);B6(p,1.4,.12,1.8,x,y+.38,-.6,steel);p.visible=false;parts.push(p);}
+ for(const x of [-1.25,1.25]){const door=B6(g,1.95,1.8,.14,x,1.1,2.38,dark);doors.push(door);B6(g,.13,2.2,.2,x-1,1.1,2.4,amber51);}
+ sites83.set(m,{parts,doors});
+ const yard=new T.Group();city83.add(yard);yard.position.set(m.b.x,0,m.b.z+7);B6(yard,8,.08,4,0,.1,0,asphalt);for(let i=0;i<5;i++)B6(yard,.08,.025,3,-3.6+i*1.8,.16,0,warning);
+ for(const x of [-4,4]){for(let z=-2;z<=2;z+=2)B6(yard,.12,1,.12,x,.5,z,fence81);B6(yard,.09,.09,4,x,.8,0,fence81);}
+}
+for(const x of [-27,27])for(let z=61;z<120;z+=12){B6(city83,3,.12,5,x,.06,z,grass);B6(city83,.16,1.2,.16,x,.6,z,steel);B6(city83,.6,.22,.6,x,1.25,z,window71);}
+repeatAsset('world5-shipping-container-a.glb',city83,[[-25,65,0],[25,98,0],[-25,115,0]],2.5,2);
+for(let i=0;i<4;i++){const x=i*4;B6(train6,3.4,.12,1.75,x,1.96,0,steel);for(const dx of [-1,0,1])B6(train6,.08,1.1,.08,x+dx,1.3,.84,steel);}
+const load83=[];for(let i=0;i<5;i++){const o=mesh(rockGeo,rockMats[3+i%3],0,0,0,city83);o.scale.setScalar(.32);load83.push(o);}
+const oldSite83=site82;site82=function(m){oldSite83(m);const p=document.createElement('p');p.textContent=m.type===0?`Гарантированный доход: ${(s.plant70*4.8).toFixed(1)} монет/мин`:'Прямой пассивный доход: 0. Предприятие увеличивает производительность общей цепочки.';$('panelBody').prepend(p);};
+const frame83=redesign;redesign=function(dt,t){frame83(dt,t);city83.visible=rig.position.z>-55; glow81.opacity=(1-Math.cos(day6*Math.PI*2))*.39;
+ for(const [m,v] of sites83){const l=s[specs82[m.type][0]];v.parts.forEach((p,i)=>p.visible=i<l-1);const f=.5+.5*Math.sin(t*.001+m.type);v.doors.forEach(d=>d.position.y=1.1+f*1.65);}
+ trucks72.forEach((g,i)=>{const u=(t*.0011+i*14)%100;const garage=modules71.find(m=>m.type===1);const x=garage.b.x,z=garage.b.z+4;let px,pz,a;if(u<18){px=x-u;pz=z;a=-Math.PI/2;}else if(u<43){px=x-18;pz=z+u-18;a=0;}else if(u<61){px=x-18+u-43;pz=z+25;a=Math.PI/2;}else if(u<86){px=x;pz=z+25-(u-61);a=Math.PI;}else{px=x;pz=z;a=Math.PI;}g.position.set(px,0,pz);g.rotation.y=a;});
+ load83.forEach((o,i)=>{const u=(t*.001+i*.2)%1;o.visible=s.product70>0&&s.rail70>0;o.position.set(train6.position.x+4,3.8-u*1.5,30+(1-u)*2);});
+};
