@@ -26,3 +26,7 @@ Stage 4: visual mineral variants, gold veins, diamond-like crystals, ice/lava de
 
 ## 9.0 release candidate — stage 5
 Added contract tracking with non-monetary badge, enterprise throughput forecasts, estimated asset value, manual backup restore and rolling backup. Existing economy and save key unchanged. All 100 features have not been independently verified; prior partial features remain partial. No iPhone runtime or GitHub publication verified. Export save before replacing files. Upload extracted root files, not ZIP itself.
+
+Stage 3: rail endpoint dwell, shared signal state, sleepers, pipe extensions, Kenney cog, hydraulic detail and cargo tip. Syntax and isolated rail simulation checked. No browser test.
+
+Stage 4: peripheral park, van, fans, separate production ledger, purchase observations and passive payback estimate. Node syntax and ledger tests passed; no browser test.

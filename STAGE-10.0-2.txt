@@ -1,0 +1,1 @@
+Internal stage 2. Original stage 1 source retained as prefix. Added garage service route, arc-distance spacing, drive-through facade, tier details and comparison. Node syntax and pure spacing simulation passed. No browser/iPhone verification. Spatial collision, garage geometry, traffic lights, queues and road network integration remain unverified. No publication.
