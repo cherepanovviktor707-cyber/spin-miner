@@ -6,7 +6,7 @@ const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{}};const c
 const scene=new T.Scene();scene.background=new T.Color(0x263e43);scene.fog=new T.Fog(0x263e43,48,100);const camera=new T.OrthographicCamera(-10,10,10,-10,.1,100);const renderer=new T.WebGLRenderer({canvas:$('scene'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;scene.add(new T.HemisphereLight(0xfff7e8,0xa7c8e8,2.0));const sun=new T.DirectionalLight(0xffedce,2.8);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.035;sun.shadow.radius=5;Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19});scene.add(sun);scene.add(sun.target);
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8});function mesh(g,m,x,y,z,parent=scene){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}const ground=mesh(new T.BoxGeometry(64,1,800),mat(0x82715b),0,-.7,-385);const rim=mat(0x635749);
 const rig=new T.Group();scene.add(rig);mesh(new T.BoxGeometry(1.8,.5,1.6),mat(0xe9a52d),0,.55,0,rig);mesh(new T.BoxGeometry(.8,.65,.8),mat(0x364b59),0,1.05,0,rig);for(const x of [-.85,.85])mesh(new T.BoxGeometry(.4,.45,1.8),mat(0x242b31),x,.25,0,rig);const rotor=new T.Group();rotor.position.set(0,.35,-1.25);rig.add(rotor);mesh(new T.CylinderGeometry(.65,.65,.35,16),mat(0x738a99),0,0,0,rotor);for(let i=0;i<8;i++){const a=i*Math.PI/4;const tooth=mesh(new T.BoxGeometry(.26,.35,.65),mat(0xc9d5d9),Math.sin(a)*.65,0,Math.cos(a)*.65,rotor);tooth.rotation.y=a;}
-const steel=new T.MeshStandardMaterial({color:0x9daeb8,metalness:.75,roughness:.32});
+const steel=new T.MeshStandardMaterial({color:0x9daeb8,metalness:.32,roughness:.43});
 const dark=mat(0x26313a), yellow=mat(0xf5b52e);
 for(const x of [-.85,.85]){for(let z=-.72;z<=.73;z+=.24)mesh(new T.BoxGeometry(.48,.12,.13),steel,x,.46,z,rig);for(const z of [-.55,.55]){const wheel=mesh(new T.CylinderGeometry(.22,.22,.12,12),steel,x*1.25,.25,z,rig);wheel.rotation.z=Math.PI/2;}}
 mesh(new T.BoxGeometry(.73,.38,.06),mat(0x477f99),0,1.12,-.43,rig);mesh(new T.BoxGeometry(1.05,.12,.95),yellow,0,1.45,0,rig);
@@ -224,7 +224,7 @@ const b5=(w,h,d,x,y,z,m,p=world5)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
 const quarry5=new T.Group();world5.add(quarry5);
 for(let side of [-1,1])for(let j=0;j<3;j++){
  const g=new T.InstancedMesh(new T.CylinderGeometry(1,1.22,1,7),stone5[j],24);const d=new T.Object3D();
- for(let i=0;i<24;i++){d.position.set(side*(29+j*3.7),.7+j*2.0,18-i*7);d.scale.set(3.2,2.4+j*.65,4.6);d.rotation.y=i*1.7;d.updateMatrix();g.setMatrixAt(i,d.matrix);}g.receiveShadow=true;g.castShadow=true;quarry5.add(g);
+ for(let i=0;i<24;i++){d.position.set(side*(25.8+j*3.7),.7+j*2.0,18-i*7);d.scale.set(3.2,2.4+j*.65,4.6);d.rotation.y=i*1.7;d.updateMatrix();g.setMatrixAt(i,d.matrix);}g.receiveShadow=true;g.castShadow=true;quarry5.add(g);
 }
 // Replace campus buildings with larger, distinct licensed industrial assets.
 // Connected factory yard, loading bays, overhead service walkway.
@@ -241,5 +241,19 @@ b5(1.7,.32,1.75,0,.58,0,paint5,miner5);b5(1.18,.72,.95,0,1.06,-.18,glass42,miner
 for(const x of [-.61,.61]){b5(.11,.76,.11,x,1.06,-.65,dark,miner5);b5(.11,.76,.11,x,1.06,.28,dark,miner5);b5(.18,.18,1.7,x*1.3,.73,0,steel,miner5);b5(.24,.15,.13,x,.9,-.85,lightMat42,miner5);for(let i=0;i<5;i++)b5(.11,.09,.38,x,.85,.35+i*.08,dark,miner5);}
 // Surface texture generated locally, no extra network dependencies.
 const tex5=document.createElement('canvas');tex5.width=tex5.height=256;const ctx5=tex5.getContext('2d');ctx5.fillStyle='#ded1bb';ctx5.fillRect(0,0,256,256);for(let i=0;i<8500;i++){const v=150+Math.floor(Math.random()*80);ctx5.fillStyle=`rgba(${v},${v},${v},.18)`;ctx5.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*2);}const map5=new T.CanvasTexture(tex5);map5.colorSpace=T.SRGBColorSpace;map5.wrapS=map5.wrapT=T.RepeatWrapping;map5.repeat.set(16,200);ground.material.map=map5;ground.material.needsUpdate=true;
-const frame5=redesign;redesign=function(dt,t){frame5(dt,t);quarry5.position.z=Math.min(0,Math.floor(rig.position.z/140)*140);miner5.scale.x=s.vehicle?1.12:1;sun.intensity=2.8;sun.color.setHex(0xfff3df);};
-scene.children.filter(o=>o.isHemisphereLight).forEach(o=>{o.intensity=2.2;o.groundColor.setHex(0xb9c9df)});renderer.toneMappingExposure=1.28;
+const frame5=redesign;redesign=function(dt,t){frame5(dt,t);quarry5.position.z=Math.min(0,Math.floor(rig.position.z/140)*140);miner5.scale.x=s.vehicle?1.12:1;sun.intensity=1.65;sun.color.setHex(0xfff0dc);};
+scene.children.filter(o=>o.isHemisphereLight).forEach(o=>{o.intensity=1.25;o.groundColor.setHex(0x9caab5)});renderer.toneMappingExposure=.98;
+
+// 5.1: visual-only additions, no changes to save or economy.
+miner5.visible=false;cab42.visible=false;
+const shell51=new T.Group();rig.add(shell51);
+const amber51=new T.MeshStandardMaterial({color:0xe9a323,roughness:.48,metalness:.18});
+const glass51=new T.MeshStandardMaterial({color:0x23576a,roughness:.24,metalness:.15});
+const box51=(p,w,h,d,x,y,z,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+box51(shell51,1.7,.35,1.85,0,.62,0,amber51);box51(shell51,1.12,.68,.85,0,1.12,-.25,glass51);box51(shell51,1.3,.14,1.04,0,1.53,-.25,amber51);
+for(const x of [-.58,.58]){for(const z of [-.7,.16])box51(shell51,.1,.76,.1,x,1.13,z,amber51);box51(shell51,.24,.18,1.85,x*1.35,.72,0,dark);for(let i=0;i<5;i++)box51(shell51,.13,.06,.12,x,.84,.27+i*.12,steel);box51(shell51,.22,.13,.12,x,.9,-.85,lightMat42);}
+const yard51=new T.Group();scene.add(yard51);
+for(const x of [-8,8]){box51(yard51,.16,.9,5,x,.45,10.5,steel);for(let z=8;z<=13;z++)box51(yard51,.22,1.15,.22,x,.58,z,amber51);}
+const grass51=new T.InstancedMesh(new T.ConeGeometry(.13,.38,4),mat(0x668747),180);const dummy51=new T.Object3D();for(let i=0;i<180;i++){dummy51.position.set((i%2?1:-1)*(12+(i%17)*.65),.08,14+(i%5)*.8);dummy51.rotation.y=i*2.4;dummy51.updateMatrix();grass51.setMatrixAt(i,dummy51.matrix);}grass51.receiveShadow=true;scene.add(grass51);
+const excav51=new T.Group();scene.add(excav51);excav51.position.set(-20,0,-2);box51(excav51,2.4,.45,2.8,0,.3,0,dark);const turret51=new T.Group();excav51.add(turret51);box51(turret51,1.8,.65,1.8,0,.85,0,amber51);box51(turret51,.8,.8,.85,-.45,1.5,0,glass51);const arm51=new T.Group();turret51.add(arm51);arm51.position.set(.5,1.15,-.5);box51(arm51,.32,2.4,.35,0,1.1,0,amber51);const tip51=new T.Group();arm51.add(tip51);tip51.position.y=2.2;box51(tip51,.25,1.6,.3,0,-.7,0,amber51);box51(tip51,.85,.55,.7,0,-1.55,0,steel);
+const previous51=redesign;redesign=function(dt,t){previous51(dt,t);shell51.scale.x=s.vehicle?1.12:1;turret51.rotation.y=Math.sin(t*.00045)*.7;arm51.rotation.x=-.8+Math.sin(t*.001)*.22;tip51.rotation.x=-1.1+Math.cos(t*.001)*.3;};

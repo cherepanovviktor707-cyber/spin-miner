@@ -1,0 +1,15 @@
+Embedded original Kenney PNG textures in 14 GLBs. Lighting reduced. New procedural vehicle shell, decorative animated excavator, grass and yard fencing. Economy and save code retained. Device rendering not tested.
+world5-water-tower.glb
+world5-catwalk-straight.glb
+world5-building-k.glb
+world5-building-p.glb
+world5-chimney-large.glb
+world5-building-n.glb
+world5-box-wide.glb
+world5-building-l.glb
+world5-building-o.glb
+world5-building-m.glb
+world5-shipping-container-a.glb
+world5-shipping-container-b.glb
+world5-catwalk-stairs.glb
+world5-conveyor-bars-high.glb

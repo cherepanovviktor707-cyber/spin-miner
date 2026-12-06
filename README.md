@@ -1,4 +1,4 @@
-# Spin Miner Empire 5.0 — Complete World Rebuild
+# Spin Miner Empire 5.1 — Graphics Engine
 
 Загрузите содержимое архива в корень существующего репозитория GitHub Pages. Не очищайте данные Safari. Ключ сохранения и формулы экономики сохранены из 4.2. Three.js загружается через CDN. Модели Kenney — CC0, лицензии приложены.
 
