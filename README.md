@@ -1,4 +1,4 @@
-# Spin Miner Empire 6.2 — Graphics Engine
+# Spin Miner Empire 7.0 — Mining Tycoon
 
 Загрузите содержимое архива в корень существующего репозитория GitHub Pages. Не очищайте данные Safari. Ключ сохранения и формулы экономики сохранены из 4.2. Three.js загружается через CDN. Модели Kenney — CC0, лицензии приложены.
 
@@ -12,3 +12,6 @@ See CHANGELOG-6.2.txt for scope and limitations.
 
 ## 6.3 Advanced World
 See CHANGELOG-6.3.txt. Runtime verification on iPhone required.
+
+## 7.0
+See CHANGELOG-7.0.txt. New economy rates are provisional.
