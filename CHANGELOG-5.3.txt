@@ -1,0 +1,1 @@
+World Detail: stepped perimeter relief, terrain and asphalt bump maps, vehicle detail and moving tracks, extra debris, overhead pipes, animated crane, Kenney vegetation, lighting, ore seam details, worker safety vests, road reflectors and crossing, HUD. Existing economy and localStorage key unchanged. Visual relief is outside the playable flat floor. Browser testing required.
