@@ -91,10 +91,10 @@ for(let i=0;i<10;i++)assetMap['facility-'+(i+1)+'.glb']=['world5-building-'+['k'
 Object.assign(assetMap,{'haul.glb':['kenney-car-truck.glb',2.5,2.1],'loader.glb':['kenney-car-truck-flat.glb',2.5,2.1],'processor.glb':['kenney-factory-machine-fortified.glb',2.6,2.2],'tank.glb':['kenney-city-detail-tank-large.glb',2.5,3]});
 function fitAsset(model,width,height){model.updateMatrixWorld(true);const b=new T.Box3().setFromObject(model),sz=b.getSize(new T.Vector3());const scale=Math.min(width/Math.max(sz.x,sz.z,.001),height/Math.max(sz.y,.001));model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);b.setFromObject(model);const c=b.getCenter(new T.Vector3());model.position.set(-c.x,-b.min.y,-c.z);}
 
-function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file+'?v=730',g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
+function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file+'?v=810',g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
 const retained=new Set([rotor,bed,beacon,lamp,extra,armor,...tracks.map(t=>t.o)]);
 const vehicleModels=[];const fallbackRig=rig.children.filter(o=>!retained.has(o));
-for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file+'?v=730',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
+for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file+'?v=810',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
 installModel('cutter.glb',rotor,[...rotor.children],new T.Vector3());
 installModel('processor.glb',industrial,industrial.children.filter(o=>o!==hopper&&o.position.x<-3.5&&o.position.z>5),new T.Vector3(-5,0,7));
 hopper.visible=false;base.visible=false;
@@ -166,7 +166,7 @@ const ngFrame=redesign;redesign=function(dt,t){ngFrame(dt,t);ngCliff.position.z=
 const demoBonus=$('bonus').onclick; $('bonus').onclick=async()=>{if(!window.spinMinerAds?.showRewarded){demoBonus?.();return;}if($('bonus').disabled)return;$('bonus').disabled=true;try{const earned=await window.spinMinerAds.showRewarded();if(earned===true)demoBonus?.();else notify('Реклама не завершена');}catch{notify('Реклама недоступна');}finally{ui();}};
 
 // 4.1: shared Kenney scenery, original simulation unchanged.
-function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file+'?v=730',g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,file==='world5-catwalk-straight.glb'?4.32:0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
+function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file+'?v=810',g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,file==='world5-catwalk-straight.glb'?4.32:0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
 const newNature=new T.Group();scenery.add(newNature);
 const oldTrees=scenery.children.filter(o=>o.geometry===treeGeo||o.geometry===trunkGeo||o===foliage||o===trunks);
 for(let k=0;k<3;k++){const points=[];for(let i=k;i<24;i+=3)for(const side of [-1,1])points.push([side*(27+i%3),17-i*7,i*.8]);repeatAsset('kenney-nature-'+['tree_default','tree_detailed','tree_cone'][k]+'.glb',newNature,points,3.2,5,k===0?oldTrees:[]);}
@@ -308,8 +308,8 @@ repeatAsset('world5-building-p.glb',yard6,[[-16,24,0]],6,4.5);repeatAsset('world
 repeatAsset('kenney-nature-tree_detailed.glb',living6,[[-24,20,0],[24,20,1],[-20,28,2],[20,28,0]],3,4);
 for(const x of [-10,10]){B6(yard6,5,.06,5,x,.04,23,asphalt);for(let i=0;i<5;i++)B6(yard6,.12,.025,4,x-2+i,.09,23,warning);}
 // Railway and animated freight consist on a separate rear corridor.
-for(const z of [29.3,30.7])B6(yard6,76,.12,.1,0,.13,z,steel);
-instances6(new T.BoxGeometry(.24,.1,2),trunkMat,Array.from({length:120},(_,i)=>[-38+i*.64,.06,30,1,1,1,0]));
+for(const z of [29.3,30.7])B6(yard6,116,.12,.1,0,.13,z,steel);
+instances6(new T.BoxGeometry(.24,.1,2),trunkMat,Array.from({length:182},(_,i)=>[-58+i*.64,.06,30,1,1,1,0]));
 const train6=new T.Group();living6.add(train6);for(let i=0;i<4;i++){const x=i*4;B6(train6,3.6,.3,1.7,x,.45,0,dark);B6(train6,3.3,1.35,1.6,x,1.25,0,i===0?amber51:mat(0x526d7c));if(i===0)B6(train6,1.1,.65,1.65,x-.8,2.1,0,glass51);for(const dx of [-1.1,1.1])for(const z of [-.8,.8]){const w=mesh(new T.CylinderGeometry(.34,.34,.15,10),dark,x+dx,.34,z,train6);w.rotation.x=Math.PI/2;}}
 const hauler6=new T.Group();living6.add(hauler6);installModel('kenney-car-truck.glb',hauler6,[],new T.Vector3());
 // Retain the proven cutter and cargo; add hydraulic arms and protective details.
@@ -418,9 +418,9 @@ const expansion71=new T.Group();scene.add(expansion71);
 const modules71=[],workers71=[],smoke71=[],windows71=[],lights71=[];
 const window71=new T.MeshStandardMaterial({color:0x9bc4d5,emissive:0xffc879,emissiveIntensity:0});
 const moduleFiles71=['world5-building-m.glb','world5-building-n.glb','world5-building-p.glb','world5-building-k.glb'];
-for(let type=0;type<4;type++)for(let i=0;i<5;i++){
- const g=new T.Group();expansion71.add(g);const x=(type%2?1:-1)*(14+i%2*9),z=65+Math.floor(i/2)*10+Math.floor(type/2)*34;g.position.set(x,0,z);
- B6(g,6,.16,7,0,.01,0,concrete5);repeatAsset(moduleFiles71[type],g,[[0,0,0]],5.5,4);
+for(let type=0;type<4;type++)for(let i=0;i<1;i++){
+ const g=new T.Group();expansion71.add(g);const x=(type%2?1:-1)*17,z=73+Math.floor(type/2)*34;g.position.set(x,0,z);
+ B6(g,6,.16,7,0,.01,0,concrete5);if(type!==1)repeatAsset(moduleFiles71[type],g,[[0,0,0]],5.5,4);
  for(let j=0;j<3;j++)windows71.push(B6(g,.65,.42,.06,-1.1+j*1.1,1.5,2.7,window71));
  const stack=mesh(new T.CylinderGeometry(.24,.35,2.8,10),steel,2.1,2.2,-2,g);
  for(let j=0;j<2;j++){const o=mesh(smokeGeo62,new T.MeshBasicMaterial({color:0xadb7bd,transparent:true,opacity:.2,depthWrite:false}),2.1,4,-2,g);o.castShadow=false;smoke71.push({o,j});}
@@ -464,16 +464,16 @@ for(let i=0;i<fp61.count;i++){const x=fp61.getX(i),z=fp61.getZ(i);fp61.setY(i,he
 for(const r of rocks)r.o.position.y=.35+height61(r.o.position.x,r.o.position.z);
 const terrainTex72=map5.clone();terrainTex72.wrapS=terrainTex72.wrapT=T.RepeatWrapping;terrainTex72.repeat.set(8,100);terrainTex72.needsUpdate=true;fm61.map=terrainTex72;fm61.needsUpdate=true;
 const cliff72=mat(0x806f60),cliffPoints72=[];for(let i=0;i<100;i++)for(const side of [-1,1])cliffPoints72.push([side*(33+3*Math.sin(i)),1+2*Math.sin(i*.7),-i*6,5,5+2*Math.cos(i),4,i*.7]);const cliffs72=instances6(rockGeo,cliff72,cliffPoints72);world72.add(cliffs72);
-const plant72=new T.Group();world72.add(plant72);plant72.position.set(-15,0,66);
+const plant72=new T.Group();world72.add(plant72);plant72.position.set(-15,0,54);
 repeatAsset('world5-building-o.glb',plant72,[[0,0,0]],8,5);B6(plant72,10,.2,9,0,0,0,concrete5);
 const crushers72=[];for(let i=0;i<2;i++){const g=new T.Group();plant72.add(g);g.position.set(-2+i*4,1,5);B6(g,2.4,.4,2,0,0,0,dark);for(const x of [-.6,.6]){const o=mesh(new T.CylinderGeometry(.55,.55,1.8,12),steel,x,.8,0,g);o.rotation.x=Math.PI/2;crushers72.push(o);}}
 const belts72=[];for(let i=0;i<3;i++){const g=new T.Group();plant72.add(g);g.position.set(5+i*2.5,0,3);repeatAsset('kenney-factory-conveyor-long-sides.glb',g,[[0,0,0]],3,1.3);g.position.y=i*.65;for(let j=0;j<3;j++){const o=mesh(dustGeo,rockMats[3+j],0,1,0,g);belts72.push({o,i,j});}}
 const station72=new T.Group();world72.add(station72);station72.position.set(12,0,35);repeatAsset('world5-catwalk-straight.glb',station72,[[0,0,0]],7,3);for(const x of [-3,3])B6(station72,.25,3,.25,x,1.5,0,steel);B6(station72,7,.2,2,0,3,0,amber51);
-const trucks72=[];for(let i=0;i<5;i++){const g=new T.Group();world72.add(g);repeatAsset('kenney-car-truck-flat.glb',g,[[0,0,0]],4.4,2.8);B6(g,2.1,.35,1.5,0,1.5,.4,amber51);trucks72.push(g);}
+const trucks72=[];for(let i=0;i<10;i++){const g=new T.Group();world72.add(g);repeatAsset('kenney-car-truck-flat.glb',g,[[0,0,0]],4.4,2.8);B6(g,2.1,.35,1.5,0,1.5,.4,amber51);trucks72.push(g);}
 const detail72=new T.Group();rig.add(detail72);for(const x of [-.75,.75]){B6(detail72,.11,.14,1.1,x,1.7,0,steel);B6(detail72,.15,.25,.25,x,1.45,-.7,lightMat42);for(let i=0;i<3;i++)B6(detail72,.12,.08,.2,x,.95,.1+i*.25,dark);}
 const built72=new Set(),buildStart72=new Map();let nav72=null,lastMap72=0;
 const navLabel72=document.createElement('button');navLabel72.id='nav72';navLabel72.textContent='Объекты';document.querySelector('main').append(navLabel72);
-const destinations72=[['Разгрузка',6.7,6.7],['Завод',-15,66],['Ж/Д станция',0,34],['Новые предприятия',0,85]];
+const destinations72=[['Разгрузка',6.7,6.7],['Завод',-15,54],['Ж/Д станция',0,34],['Новые предприятия',0,85]];
 navLabel72.onclick=()=>panel('Навигация',p=>{for(const [name,x,z] of destinations72)action(p,name,()=>{nav72={name,x,z};$('panel').hidden=true;});action(p,'Отменить маршрут',()=>{nav72=null;$('panel').hidden=true;});});
 const navText72=document.createElement('div');navText72.id='navText72';document.querySelector('main').append(navText72);
 const previous72=redesign;redesign=function(dt,t){previous72(dt,t);const b=(s.level-1)%4;cliff72.color.setHex([0x99805f,0x985139,0x839fae,0x68527e][b]);plant72.visible=s.plant70>0&&rig.position.z>-35;station72.visible=rig.position.z>-45;for(const o of crushers72)o.rotateY(dt*(s.stock70>0?4:0));for(const {o,i,j} of belts72){o.visible=s.stock70>0;o.position.x=-1.1+(t*.001+j*.7)%2.2;}
@@ -493,14 +493,14 @@ geo73.setAttribute('color',new T.BufferAttribute(colors73,3));geo73.computeVerte
 for(const r of rocks)r.o.position.y=.35+height61(r.o.position.x,r.o.position.z);
 const gravel73=[];for(let i=0;i<420;i++){const z=-8-i*1.65,x=(i%2?1:-1)*(26+Math.sin(i*2.7)*1.8);gravel73.push([x,height61(x,z)+.02,z,.25+(i%5)*.11,.15+(i%3)*.1,.35,i]);}const gravelMesh73=instances6(rockGeo,rockMats[0],gravel73);world73.add(gravelMesh73);
 for(let i=3;i<6;i++){rockMats[i].roughness=.24;rockMats[i].metalness=.18;rockMats[i].emissiveIntensity=.12;}
-const annex73=new T.Group();world73.add(annex73);annex73.position.set(25,0,112);repeatAsset('world5-building-l.glb',annex73,[[0,0,0]],7,5);repeatAsset('world5-water-tower.glb',annex73,[[0,5,0]],2.5,4);const annexObstacle73={x:25,z:112,hx:4,hz:4};
+const annex73=new T.Group();world73.add(annex73);annex73.position.set(25,0,124);repeatAsset('world5-building-l.glb',annex73,[[0,0,0]],7,5);repeatAsset('world5-water-tower.glb',annex73,[[0,5,0]],2.5,4);const annexObstacle73={x:25,z:124,hx:4,hz:4};
 const signs73=[];const labels73=['Завод','Автопарк','Терминал','Участок'];for(const m of modules71){const c=document.createElement('canvas');c.width=256;c.height=64;const tex=new T.CanvasTexture(c);const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:true}));sprite.position.set(0,5.3,0);sprite.scale.set(5,1.25,1);m.g.add(sprite);signs73.push({m,c,tex});}
 const light73=new T.MeshStandardMaterial({color:0xffe6aa,emissive:0xffce78,emissiveIntensity:0});const lamps73=[];for(const [x,z] of [[-8,8],[9,9],[-8,30],[8,30]]){B6(world73,.16,4.8,.16,x,2.4,z,steel);B6(world73,.8,.25,.45,x,4.8,z,light73);const l=new T.PointLight(0xffd49a,0,13,2);l.position.set(x,4.4,z);world73.add(l);lamps73.push(l);}
 for(const x of [-10,10]){B6(station72,.15,2.8,.15,x,1.4,0,steel);B6(station72,2.8,.15,2,x,2.8,0,amber51);}
-const cargo73=[];for(let i=0;i<5;i++){const g=trucks72[i];const o=B6(g,1.5,.4,1.1,0,1.85,.4,i%2?steel:rockMats[3+i%3]);cargo73.push(o);}
+const cargo73=[];for(let i=0;i<10;i++){const g=trucks72[i];const o=B6(g,1.5,.4,1.1,0,1.85,.4,i%2?steel:rockMats[3+i%3]);cargo73.push(o);}
 const oldGarage73=$('garage').onclick;$('garage').onclick=()=>{oldGarage73();const p=document.createElement('p');p.textContent='Текущая комплектация: '+(names70[s.vehicle70]||names70[0])+' · Мощность '+s.power+' · Скорость '+s.speed+' · Кузов '+cap();$('panelBody').prepend(p);};
 const prev73=redesign;let hud73=0;redesign=function(dt,t){prev73(dt,t);terrainMat73.color.copy(fm61.color);terrainMat73.bumpMap=bump53;terrainMat73.bumpScale=.15;const night=(1-Math.cos(day6*Math.PI*2))/2;light73.emissiveIntensity=night*2.5;for(const l of lamps73)l.intensity=s.quality?night*28:0;annex73.visible=s.plant70>=3&&rig.position.z>-45;const ai=obstacles.indexOf(annexObstacle73);if(annex73.visible&&ai<0)obstacles.push(annexObstacle73);if(!annex73.visible&&ai>=0)obstacles.splice(ai,1);for(const o of trails)if(o.visible)o.position.y=height61(o.position.x,o.position.z)-.175;for(const o of cargo73)o.visible=s.stock70>0;for(const {o,i,j} of belts72){o.rotation.y=t*.002+j;o.position.y=1+.08*Math.sin(t*.004+j);}
-if(t-hud73>1000){hud73=t;for(const {m,c,tex} of signs73){if(!m.g.visible)continue;const q=c.getContext('2d');q.clearRect(0,0,256,64);q.fillStyle='#15313c';q.fillRect(0,0,256,64);q.fillStyle='#fff';q.font='bold 22px sans-serif';q.textAlign='center';q.fillText(labels73[m.type]+' '+(m.i+1),128,25);q.font='17px sans-serif';q.fillStyle='#b9f4d0';q.fillText(m.type===0?'+4.8 / мин базовый':m.type===1?'Перевозка':m.type===2?'Отгрузка':'Расширение',128,49);tex.needsUpdate=true;}}
+if(t-hud73>1000){hud73=t;for(const {m,c,tex} of signs73){if(!m.g.visible)continue;const q=c.getContext('2d');q.clearRect(0,0,256,64);q.fillStyle='#15313c';q.fillRect(0,0,256,64);q.fillStyle='#fff';q.font='bold 22px sans-serif';q.textAlign='center';q.fillText(labels73[m.type]+' · ур. '+[s.plant70,s.fleet70,s.rail70,s.land70][m.type],128,25);q.font='17px sans-serif';q.fillStyle='#b9f4d0';q.fillText(m.type===0?'+'+(s.plant70*4.8).toFixed(1)+' / мин':m.type===1?'Перевозка':m.type===2?'Отгрузка':'Расширение',128,49);tex.needsUpdate=true;}}
 };
 
 // 8.0: unified quarry elevation, instanced scenery and industrial visual upgrades.
@@ -516,11 +516,61 @@ world80.add(instances6(rockGeo,cliffMat80,ridgePoints80));world80.add(instances6
 // Detailed Kenney vegetation follows the actual terrain instead of floating above it.
 const vegetation80=new T.Group();world80.add(vegetation80);
 repeatAsset('kenney-nature-tree_detailed.glb',vegetation80,Array.from({length:48},(_,i)=>[(i%2?1:-1)*(46+i%5*2),20-i*15,i*1.7]),3,4.5);
-const yard80=new T.Group();world80.add(yard80);yard80.position.set(-24,0,102);
+const yard80=new T.Group();world80.add(yard80);yard80.position.set(-24,0,120);
 B6(yard80,12,.18,12,0,-.08,0,concrete5);repeatAsset('world5-building-p.glb',yard80,[[0,0,0]],8,5);repeatAsset('kenney-factory-machine-fortified.glb',yard80,[[4,4,0]],2.5,2);
 for(let i=0;i<5;i++)B6(yard80,.15,.9,.15,-5+i*2,.45,6,amber51);
-const yardObstacle80={x:-24,z:102,hx:5,hz:5};
+const yardObstacle80={x:-24,z:120,hx:5,hz:5};
 const loading80=[];for(let i=1;i<4;i++){const o=B6(train6,2.4,.42,1.3,i*4,2.1,0,rockMats[3+i%3]);loading80.push(o);}
 const bucket80=B6(tip51,1.05,.24,.8,0,-1.7,0,steel);for(let i=0;i<4;i++)B6(tip51,.13,.22,.35,-.4+i*.26,-1.8,-.4,steel);
 const oldBurst80=burst;burst=function(p,m){oldBurst80(p,m);for(const d of dust){if(d.life>.5&&Math.abs(d.o.position.x-p.x)<.01&&Math.abs(d.o.position.z-p.z)<.01)d.o.position.y=height61(p.x,p.z)+.6;}};
-const previous80=redesign;let biome80=-1,quality80=-1;redesign=function(dt,t){previous80(dt,t);const b=(s.level-1)%4;if(b!==biome80){biome80=b;cliffMat80.color.setHex([0x89765b,0x985e43,0x9ebbc8,0x69527d][b]);}for(const g of vegetation80.children)g.position.y=height61(g.position.x,g.position.z);rig.position.y=height61(rig.position.x,rig.position.z)+.22;yard80.visible=s.land70>0&&rig.position.z>-45;const ix=obstacles.indexOf(yardObstacle80);if(yard80.visible&&ix<0)obstacles.push(yardObstacle80);if(!yard80.visible&&ix>=0)obstacles.splice(ix,1);loading80.forEach((o,i)=>{o.visible=s.rail70>0&&s.product70>i;o.scale.y=.5+.5*Math.min(1,s.product70/10);});if(quality80!==s.quality){quality80=s.quality;renderer.setPixelRatio(Math.min(devicePixelRatio,s.quality?1.35:1));} };
+const previous80=redesign;let biome80=-1,quality80=-1;redesign=function(dt,t){previous80(dt,t);const b=(s.level-1)%4;if(b!==biome80){biome80=b;cliffMat80.color.setHex([0x89765b,0x985e43,0x9ebbc8,0x69527d][b]);}for(const g of vegetation80.children)if(!g.userData.placed81){g.position.y=height61(g.position.x,g.position.z);g.userData.placed81=true;}rig.position.y=height61(rig.position.x,rig.position.z)+.22;yard80.visible=s.land70>0&&rig.position.z>-45;const ix=obstacles.indexOf(yardObstacle80);if(yard80.visible&&ix<0)obstacles.push(yardObstacle80);if(!yard80.visible&&ix>=0)obstacles.splice(ix,1);loading80.forEach((o,i)=>{o.visible=s.rail70>0&&s.product70>i;o.scale.y=.5+.5*Math.min(1,s.product70/10);});if(quality80!==s.quality){quality80=s.quality;renderer.setPixelRatio(Math.min(devicePixelRatio,s.quality?1.35:1));} };
+
+// 8.1 Living Industrial World — visual construction, transport and stable income HUD.
+const world81=new T.Group();scene.add(world81);
+const fence81=mat(0x697b80),white81=mat(0xe4e5d9),red81=mat(0xb94032);
+// Connected access roads, crossing and turnaround at the rear.
+for(const z of [30,58,88,122]){B6(world81,26,.07,5,0,.09,z,asphalt);for(let x=-11;x<=11;x+=4)B6(world81,1.8,.025,.13,x,.14,z,warning);}
+B6(world81,6,.08,8,0,.09,124,asphalt);
+for(const z of [29.3,30.7])B6(world81,116,.10,.10,0,.17,z,steel);
+const gates81=[];for(const [x,z,a] of [[-3.5,26.8,0],[3.5,33.2,Math.PI]]){const g=new T.Group();world81.add(g);g.position.set(x,0,z);g.rotation.y=a;B6(g,.32,1.3,.32,0,.65,0,red81);const arm=new T.Group();g.add(arm);arm.position.y=1.25;for(let i=0;i<8;i++)B6(arm,.48,.13,.13,.24+i*.48,0,0,i%2?white81:red81);gates81.push(arm);}
+// Garage silhouettes, distinct yard fittings and fences.
+const build81=new Map();const existing81=[s.plant70,s.fleet70,s.rail70,s.land70];
+for(const m of modules71){const g=m.g;if(m.type===1){B6(g,5.2,2.5,4.4,0,1.25,0,steel);B6(g,5.6,.24,4.8,0,2.65,0,amber51);for(const x of [-1.25,1.25]){B6(g,2.05,1.9,.12,x,1.1,2.24,dark);for(let y=.4;y<2;y+=.28)B6(g,1.9,.035,.15,x,y,2.32,fence81);}}else if(m.type===2){B6(g,2,.3,2,0,.2,3,amber51);}else if(m.type===3){B6(g,2,.5,1.1,0,.3,2.9,rockMats[0]);}
+ for(const x of [-2.9,2.9]){for(const z of [-3,0,3])B6(g,.12,.8,.12,x,.4,z,fence81);for(const y of [.35,.7])B6(g,.07,.07,6,x,y,0,fence81);}
+ const site=new T.Group();world81.add(site);site.position.copy(g.position);site.visible=false;B6(site,5.8,.12,6,0,.07,0,concrete5);for(const x of [-2.4,2.4])B6(site,.15,3,.15,x,1.5,-2,amber51);const boom=B6(site,4.8,.18,.18,0,3,-2,amber51);const hook=B6(site,.12,1.5,.12,0,2.2,-2,steel);build81.set(m,{site,hook,start:m.i<existing81[m.type]?-Infinity:null});}
+const decor81=new T.Group();world81.add(decor81);
+for(const x of [-30,30])for(let z=48;z<126;z+=9){B6(decor81,1.8,.25,3,x,.12,z,grass);B6(decor81,.12,1,.12,x,.5,z,steel);}
+repeatAsset('kenney81-tree_oak.glb',decor81,Array.from({length:12},(_,i)=>[(i%2?1:-1)*30,49+i*6,i]),2.2,3.4);
+repeatAsset('kenney81-tree_pineDefaultA.glb',decor81,Array.from({length:16},(_,i)=>[(i%2?1:-1)*31,-15-i*18,i]),2.6,4.5);
+repeatAsset('kenney81-rock_largeD.glb',decor81,Array.from({length:12},(_,i)=>[(i%2?1:-1)*32,-12-i*21,i]),3.4,3.1);
+const pools81=[];const glowCanvas81=document.createElement('canvas');glowCanvas81.width=glowCanvas81.height=64;const gc81=glowCanvas81.getContext('2d');const grad81=gc81.createRadialGradient(32,32,0,32,32,32);grad81.addColorStop(0,'rgba(255,221,151,0.65)');grad81.addColorStop(1,'rgba(255,221,151,0)');gc81.fillStyle=grad81;gc81.fillRect(0,0,64,64);const glow81=new T.MeshBasicMaterial({map:new T.CanvasTexture(glowCanvas81),transparent:true,depthWrite:false,opacity:0});for(let z=12;z<=120;z+=12)for(const x of [-4,4]){const o=mesh(new T.PlaneGeometry(7,7),glow81,x,.16,z,world81);o.rotation.x=-Math.PI/2;o.castShadow=false;pools81.push(o);}
+const trainObstacle81={x:-58,z:30,hx:8,hz:1};obstacles.push(trainObstacle81);const crossing81={x:0,z:30,hx:3.4,hz:.35};let trainX81=-58,trainDir81=1;
+const previous81=redesign;let hud81=0,active81=0,previousEarn81=s.earned70,previousTime81=performance.now();
+redesign=function(dt,t){previous81(dt,t);
+ const candidate=trainX81+trainDir81*dt*3;const b={x:candidate+6,z:30,hx:8,hz:1};if(!overlap62(rig.position.x,rig.position.z,rig.rotation.y,b))trainX81=candidate;if(trainX81>44||trainX81< -58)trainDir81*=-1;train6.position.set(trainX81,0,30);trainObstacle81.x=trainX81+6;
+ const closed=Math.abs(trainObstacle81.x)<17;for(const g of gates81)g.rotation.z+=( (closed?0:Math.PI/2)-g.rotation.z)*Math.min(1,dt*4);const ix=obstacles.indexOf(crossing81);if(closed&&ix<0)obstacles.push(crossing81);if(!closed&&ix>=0)obstacles.splice(ix,1);
+ for(const [m,v] of build81){const owned=m.i<[s.plant70,s.fleet70,s.rail70,s.land70][m.type];if(owned&&v.start===null)v.start=t;const f=owned?Math.min(1,(t-v.start)/6000):0;v.site.visible=owned&&f<1&&expansion71.visible;m.g.visible=owned&&f>=1;m.g.scale.y=1;const oi=obstacles.indexOf(m.b);if(owned&&oi<0)obstacles.push(m.b);v.hook.position.x=Math.sin(t*.002)*1.8;}
+ for(const g of decor81.children)if(g.isGroup&&!g.userData.placed81){g.position.y=height61(g.position.x,g.position.z);g.userData.placed81=true;}
+ const night=(1-Math.cos(day6*Math.PI*2))/2;glow81.opacity=night*.7;world81.visible=true;decor81.visible=true;
+ trucks72.forEach((g,i)=>{const u=(t*.0012+i*19)%120;const z=58+Math.min(u,120-u);g.position.set(u<60?1.5:-1.5,0,z);g.rotation.y=u<60?0:Math.PI;});
+ loading80.forEach((o,i)=>{if(o.visible)o.scale.y=.25+.75*Math.min(1,s.product70/10)*(.85+.15*Math.sin(t*.002+i));});
+ if(t-hud81>1000){hud81=t;const passive=s.plant70*4.8;const elapsed=(t-previousTime81)/1000;if(elapsed>=5){active81=Math.max(0,(s.earned70-previousEarn81)*60/elapsed-passive);previousEarn81=s.earned70;previousTime81=t;}income71.textContent=`+${Math.round(passive)} / мин`;income71.title=`Базовый пассивный: ${passive.toFixed(1)}; переработка: ${Math.round(active81)} / мин`;}
+};
+const empire81=empire70;empire70=function(){empire81();const p=document.createElement('p');p.textContent=`Базовый пассивный доход: ${(s.plant70*4.8).toFixed(1)} / мин · Переработка (темп): ${Math.round(active81)} / мин`; $('panelBody').prepend(p);};empireButton70.onclick=empire70;
+
+// 8.2 — one upgradeable site per existing economic category. No save migration needed.
+const specs82=[['plant70','Завод',350],['fleet70','Автопарк',220],['rail70','Ж/Д терминал',500],['land70','Добывающий участок',300]];
+const selectedMat82=new T.MeshBasicMaterial({color:0xffd45c,transparent:true,opacity:.85});
+const ring82=new T.Mesh(new T.RingGeometry(4.5,4.7,48),selectedMat82);ring82.rotation.x=-Math.PI/2;scene.add(ring82);ring82.visible=false;
+let selected82=null,focus82=0;
+const additions82=new Map();
+for(const m of modules71){const parts=[];for(let i=0;i<9;i++){const g=new T.Group();m.g.add(g);const x=(i%3-1)*1.5,z=-1.8+Math.floor(i/3)*1.5;B6(g,1.1,.35,1.1,x,2.9+Math.floor(i/3)*.35,z,amber51);B6(g,.75,.22,.75,x,3.2+Math.floor(i/3)*.35,z,steel);g.visible=false;parts.push(g);}additions82.set(m,parts);}
+function metric82(type,l){return [ `${l*2} ед./с · +${(l*4.8).toFixed(1)} / мин`,`${l} грузовиков · ${1+l*2} ед./с`,`${l*3} ед./с`,`${l} расширений`][type];}
+function site82(m){selected82=m;focus82=performance.now()+900;const [k,name,base]=specs82[m.type],l=s[k],price=base*(l+1);panel(name,p=>{const info=document.createElement('p');info.textContent=`Уровень ${l}/10 · Баланс ${Math.floor(s.cash)} 🪙`;p.append(info);const bar=document.createElement('progress');bar.max=10;bar.value=l;bar.style.width='100%';p.append(bar);const details=document.createElement('p');details.textContent=`Сейчас: ${metric82(m.type,l)}${l<10?' · После улучшения: '+metric82(m.type,l+1):''}`;p.append(details);action(p,l===10?'Максимальный уровень':`${l?'Улучшить':'Построить'} · ${price} 🪙`,()=>{if(s[k]>=10||s.cash<price)return;s.cash-=price;s[k]++;build81.get(m).start=performance.now();save();ui();site82(m);},l>=10||s.cash<price);action(p,'Все предприятия',empire70);});}
+empire70=function(){selected82=null;panel('Империя · предприятия',p=>{const info=document.createElement('p');info.textContent=`Пассивный доход: ${(s.plant70*4.8).toFixed(1)} / мин · Руда: ${Math.floor(s.stock70)} · Продукция: ${Math.floor(s.product70)}`;p.append(info);for(const m of modules71){const [k,name]=specs82[m.type];action(p,`${name} · ${s[k]}/10`,()=>site82(m));}action(p,'Продать продукцию · 4 🪙/ед.',()=>{const v=s.product70*4;s.product70=0;s.cash+=v;s.earned70+=v;save();ui();empire70();},s.product70<1);action(p,'Статистика',()=>panel('Статистика',q=>{const e=document.createElement('p');e.textContent=`Переработано: ${Math.floor(s.units70)} · Заработано: ${Math.floor(s.earned70)} · Офлайн до 8 часов`;q.append(e);action(q,'Назад',empire70);}));});};empireButton70.onclick=empire70;
+let tap82=null;canvas.addEventListener('pointerdown',e=>{tap82={x:e.clientX,y:e.clientY,id:e.pointerId};});canvas.addEventListener('pointercancel',()=>tap82=null);canvas.addEventListener('pointerup',e=>{const a=tap82;tap82=null;if(!a||a.id!==e.pointerId||Math.hypot(a.x-e.clientX,a.y-e.clientY)>9)return;const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const candidates=modules71.filter(m=>m.g.visible&&expansion71.visible);const hits=ray.intersectObjects(candidates.map(m=>m.g),true);if(hits.length){let o=hits[0].object;while(o){const m=candidates.find(m=>m.g===o);if(m){site82(m);return;}o=o.parent;}}});
+const frame82=redesign;redesign=function(dt,t){frame82(dt,t);for(const m of modules71){const l=s[specs82[m.type][0]],scale=1+Math.max(0,l-1)*.055; m.g.scale.set(scale,1+Math.max(0,l-1)*.035,scale);m.b.hx=3*scale;m.b.hz=3.5*scale;additions82.get(m).forEach((g,i)=>g.visible=i<l-1);const ix=obstacles.indexOf(m.b);if(!l&&ix>=0)obstacles.splice(ix,1);}
+// Auxiliary machinery remains, but duplicate enterprise buildings are suppressed.
+annex73.visible=false;yard80.visible=false;plant72.visible=false;for(const b of [annexObstacle73,yardObstacle80]){const i=obstacles.indexOf(b);if(i>=0)obstacles.splice(i,1);}
+trucks72.forEach((g,i)=>{g.visible=i<s.fleet70&&rig.position.z>-55;const u=(t*.0012+i*12)%120;g.position.set(u<60?1.5:-1.5,0,58+Math.min(u,120-u));});
+ring82.visible=!!selected82&&!$('panel').hidden&&selected82.g.visible;if(ring82.visible){ring82.position.set(selected82.b.x,.19,selected82.b.z);ring82.scale.setScalar(selected82.g.scale.x);if(t<focus82){const x=selected82.b.x,z=selected82.b.z;camera.position.lerp(new T.Vector3(x+11,19,z+15),Math.min(1,dt*5));camera.lookAt(x,0,z);}}};

@@ -1,0 +1,1 @@
+8.1: crossing barriers, train collision and shuttle, connected rear access, garage geometry, construction animation, vegetation GLBs, light pools, separated base income and processing estimate. Existing save key and economy retained. Browser/iPhone runtime not tested.
