@@ -1,0 +1,1 @@
+Visual-only production belts, pipes, furnace, sorter, truck loads, train trim, miner details and dust. No economic state writes. Browser/device testing pending. Crane and loading are not physically synchronized.

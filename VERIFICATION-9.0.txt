@@ -1,0 +1,1 @@
+Checked: JS syntax, 68 GLB headers and JSON chunks, 43 literal GLB references, exact equality of defaults/cap/cycle70 with 8.3. CDN DNS unavailable; browser runtime and iPhone untested. All 100 features not certified. Changes: traffic duplication, red-light logic, cargo visibility, rolling backup recovery.

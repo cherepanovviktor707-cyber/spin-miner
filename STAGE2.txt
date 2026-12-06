@@ -1,0 +1,1 @@
+Stage 2 partial: rounded lane loops, fixed convoy spacing, signal stops, access aprons, additional enterprise level details, Kenney delivery variant. Syntax and source prefix checked; no browser/device test. Garage entry and full railway integration pending. No economy/save edits.

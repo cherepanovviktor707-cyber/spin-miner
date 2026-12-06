@@ -1,0 +1,1 @@
+Stage 1 internal checkpoint. Added five Kenney models, peripheral parking, fences, checkpoints, substations, landscaping, signs, asphalt detail and lighting adjustments. No browser/device test. Not a release.

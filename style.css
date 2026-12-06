@@ -33,3 +33,5 @@ section{bottom:max(10px,env(safe-area-inset-bottom));padding:5px;gap:4px;border-
 
 /* 8.0 compact industrial HUD */
 header small{letter-spacing:.13em} section>button{border-radius:14px} #notice{font-size:12px} .cash{font-variant-numeric:tabular-nums} #panel{backdrop-filter:blur(12px)}
+#weather90{position:absolute;left:12px;top:185px;padding:5px 9px;border-radius:10px;background:#142b36d9;color:#e9f4ed;font-size:12px;pointer-events:none;z-index:3}#panelBody p{line-height:1.45}#map{cursor:pointer}
+.stat905{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid #ffffff22;font-size:13px}.stat905 strong{text-align:right;color:#eacb79}#panelBody{overscroll-behavior:contain}

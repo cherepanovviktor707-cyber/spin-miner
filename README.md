@@ -21,3 +21,8 @@ See CHANGELOG-7.1.txt. Upload all root files. Keep the same GitHub Pages origin 
 
 ## 7.3 Next Level
 See CHANGELOG-7.3.txt. Upload extracted files to the same repository; export save first.
+
+Stage 4: visual mineral variants, gold veins, diamond-like crystals, ice/lava decorations, ambient workers, clouds, steam and excavator details. No economic changes. Runtime untested.
+
+## 9.0 release candidate — stage 5
+Added contract tracking with non-monetary badge, enterprise throughput forecasts, estimated asset value, manual backup restore and rolling backup. Existing economy and save key unchanged. All 100 features have not been independently verified; prior partial features remain partial. No iPhone runtime or GitHub publication verified. Export save before replacing files. Upload extracted root files, not ZIP itself.
