@@ -20,7 +20,7 @@ const dust=[],dustGeo=new T.IcosahedronGeometry(.12,0);function burst(p,m){spark
 const pickups=[];function loot(p,m){const o=mesh(new T.OctahedronGeometry(.22),m,p.x,.7,p.z);pickups.push({o,life:1});}let audio;function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}document.addEventListener("pointerdown",unlock);function sound(){if(s.quiet||!audio||audio.state!=="running")return;const o=audio.createOscillator(),g=audio.createGain();o.type="triangle";o.frequency.setValueAtTime(110,audio.currentTime);o.frequency.exponentialRampToValueAtTime(45,audio.currentTime+.12);g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.14);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.15)}function particles(dt){for(let i=pickups.length-1;i>=0;i--){const a=pickups[i];a.life-=dt;a.o.position.lerp(new T.Vector3(rig.position.x,1,rig.position.z),Math.min(1,dt*7));if(a.life<=0){scene.remove(a.o);a.o.geometry.dispose();pickups.splice(i,1)}}for(let i=dust.length-1;i>=0;i--){const a=dust[i];a.life-=dt;a.v.y-=dt*8;a.o.position.addScaledVector(a.v,dt);if(a.o.position.y<.12){a.o.position.y=.12;a.v.y=Math.abs(a.v.y)*.35;a.v.x*=.7;a.v.z*=.7;}a.o.scale.setScalar(Math.max(.01,a.life));if(a.life<=0){scene.remove(a.o);dust.splice(i,1)}}}
 const tracks=[];for(const x of [-.85,.85]){for(let i=0;i<14;i++){const o=mesh(new T.BoxGeometry(.47,.09,.16),dark,x,.48,0,rig);tracks.push({o,i});}for(let i=0;i<5;i++){const o=mesh(new T.CylinderGeometry(.19,.19,.12,12),steel,x*1.22,.25,-.68+i*.34,rig);o.rotation.z=Math.PI/2;}}const armor=mesh(new T.BoxGeometry(1.65,.18,.65),yellow,0,.91,.53,rig);for(let i=0;i<6;i++)mesh(new T.BoxGeometry(.08,.07,.45),dark,-.45+i*.18,1.02,.53,rig);const beacon=mesh(new T.CylinderGeometry(.11,.14,.18,12),new T.MeshStandardMaterial({color:0xff9a22,emissive:0xff7700,emissiveIntensity:1}),.35,1.6,.2,rig);let trackPhase=0;function animateRig(dt){if(held||manual||jid!==null)trackPhase+=dt*(2+s.speed*.4);for(const {o,i} of tracks){const a=(i/14+trackPhase)%1*2*Math.PI;o.position.z=Math.cos(a)*.78;o.position.y=.26+Math.sin(a)*.22;o.rotation.x=a;}armor.material= s.power>=5?steel:yellow;beacon.visible=s.speed>=3;rig.scale.setScalar(1.45+Math.min(.25,(s.power-1)*.025));rotor.scale.set(1.35+Math.min(.8,(s.power-1)*.06),1,1.35+Math.min(.8,(s.power-1)*.06));}
 const rocks=[],palette=[0xb29b79,0xc3ac8a,0x8c8173,0x26c7bc,0xffc33e,0x9b64e8];const rockGeo=new T.IcosahedronGeometry(.75,1);const pos=rockGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),f=1+.17*Math.sin(x*19+y*13+z*7);pos.setXYZ(i,x*f,y*f,z*f)}rockGeo.computeVertexNormals();const crystalGeo=new T.OctahedronGeometry(.75,0);const variants=Array.from({length:15},(_,i)=>{const g=i<6?new T.IcosahedronGeometry(.75,i%2):new T.OctahedronGeometry(.75,i%2);const p=g.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),f=1+.14*Math.sin(x*13+y*17+z*11+i);p.setXYZ(j,x*f,y*f*(.8+i%4*.18),z*f)}g.computeVertexNormals();return g;});const rockMats=palette.map((c,i)=>new T.MeshStandardMaterial({color:c,roughness:i>2?.32:.95,metalness:i>2?.25:0,emissive:i>2?c:0,emissiveIntensity:i>2?.18:0}));let frontier=0; function spawn(){frontier=0;for(const r of rocks){scene.remove(r.o);r.crack.geometry.dispose();r.crack.material.dispose();}rocks.length=0;addRows(-24,-4);frontier=-24;} function addRows(from,to){for(let z=from;z<=to;z+=1.65)for(let x=-22;x<=22;x+=1.85){if(z> -4 || Math.abs(x)<4 || (Math.abs(x)>14 && Math.sin(z*.28+x*.2)>.15))continue;if(Math.random()<.18+.20*Math.sin(x*.45+z*.31))continue;const roll=Math.random(),type=roll<.08?5:roll<.19?4:roll<.36?3:Math.floor(Math.random()*3);const variant=type<3?type*2+Math.floor(Math.random()*2):6+(type-3)*3+Math.floor(Math.random()*3);const geometry=variants[variant];const o=mesh(geometry,rockMats[type],x+(Math.random()-.5)*1.05,.35,z+(Math.random()-.5)*.85);o.rotation.set(Math.random(),Math.random(),Math.random());o.scale.set(.78+Math.random()*.20,.85+Math.random()*.65,.78+Math.random()*.20);if(type>2){const shell=new T.Mesh(rockGeo,rockMats[1]);shell.scale.set(1.05,.48,1.05);shell.position.y=-.28;o.add(shell);shell.castShadow=true;shell.receiveShadow=true;}const crack=new T.LineSegments(new T.EdgesGeometry(geometry,35),new T.LineBasicMaterial({color:0x241e1a,transparent:true,opacity:.65}));crack.visible=false;o.add(crack);if(type<3&&Math.random()<.12){o.scale.multiplyScalar(1.45);}rocks.push({o,hp:3+s.level, type,crack});}}spawn();rig.position.set(0,0,5.5);
-function notify(t){$('notice').textContent=t;msgUntil=performance.now()+2200}function ui(){ biome(); $('cash').textContent=Math.floor(s.cash);$('level').textContent=s.level;$('depth').textContent=`Глубина ${s.level*10} м · ${Math.min(s.broken,goal())}/${goal()}`;$('cargo').textContent=`Склад ${s.cargo}/${cap()}`;$('fill').style.width=100*Math.min(1,s.broken/goal())+'%';$('sell').disabled=!s.cargo;$('next').disabled=s.broken<goal();$('next').textContent=s.broken>=goal()?'⬇ Спуститься глубже':'⬇ Новая глубина';document.querySelectorAll('[data-up]').forEach(b=>{const k=b.dataset.up;b.querySelector('b').textContent=`Ур. ${s[k]} · ${cost(k)} 🪙`;b.disabled=s.cash<cost(k)});$('bonus').disabled=Date.now()<s.bonusUntil;$('bonus').textContent=Date.now()<s.bonusUntil?'⚡ Доход ×2 активен':'🎁 Бонус ×2 · демо';}
+function notify(t){$('notice').textContent=t;msgUntil=performance.now()+2200}function ui(){ biome(); $('cash').textContent=Math.floor(s.cash);$('level').textContent=s.level;$('depth').textContent=`Глубина ${s.level*10} м · ${Math.min(s.broken,goal())}/${goal()}`;$('cargo').textContent=`Склад ${s.cargo}/${cap()}`;$('fill').style.width=100*Math.min(1,s.broken/goal())+'%';$('sell').disabled=!s.cargo;$('next').disabled=s.broken<goal();$('next').textContent=s.broken>=goal()?'⬇ Глубже':'⬇ Глубина';document.querySelectorAll('[data-up]').forEach(b=>{const k=b.dataset.up;b.querySelector('b').textContent=`Ур. ${s[k]} · ${cost(k)} 🪙`;b.disabled=s.cash<cost(k)});$('bonus').disabled=Date.now()<s.bonusUntil;$('bonus').textContent=Date.now()<s.bonusUntil?'⚡ Доход ×2 активен':'🎁 Бонус ×2 · демо';}
 function nearest(){return rocks.reduce((best,r)=>!best||Math.hypot(r.o.position.x-rig.position.x,r.o.position.z-rig.position.z)<Math.hypot(best.o.position.x-rig.position.x,best.o.position.z-rig.position.z)?r:best,null)}
 function dig(dt,auto=true){if(s.cargo>=cap()){held=false;notify('Склад заполнен — продай руду');return}if(!target||!rocks.includes(target))target=nearest();if(!target){extend();return}const p=target.o.position;const dx=p.x-rig.position.x,dz=p.z-rig.position.z,d=Math.hypot(dx,dz);rig.rotation.y=Math.atan2(-dx,-dz);if(d>2.0){if(!auto)return;const step=Math.min(d-2.0,dt*(2.5+s.speed*.5));rig.position.x+=dx/d*step;rig.position.z+=dz/d*step;return}target.hp-=dt*(2+s.power*1.6);target.crack.visible=target.hp<(3+s.level)*.65;target.o.rotation.y+=dt*3;target.o.scale.multiplyScalar(Math.pow(.86,dt));if(target.hp<=0){s.cargo++;s.value+=Math.round(([3,4,5,10,20,35][target.type]+s.level)*(Date.now()<s.bonusUntil?2:1));s.broken=Math.min(goal(),s.broken+1);dailyReset();s.questCount++;sound();if(navigator.vibrate)navigator.vibrate(15);loot(target.o.position,target.o.material);burst(target.o.position,target.o.material);scene.remove(target.o);target.crack.geometry.dispose();target.crack.material.dispose();rocks.splice(rocks.indexOf(target),1);target=null;save();ui();}}
 $('mine').addEventListener('pointerdown',e=>{e.preventDefault();held=true;e.currentTarget.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('mine').addEventListener(ev,()=>held=false);window.addEventListener('blur',()=>held=false);document.addEventListener('visibilitychange',()=>{held=false;save()});$('sell').onclick=()=>{if(!s.cargo)return;const amount=s.value;queueOre(s.cargo);const el=$('moneyfx');el.textContent='+'+amount+' 🪙';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');for(let i=0;i<Math.min(18,s.cargo);i++)unload();s.cash+=s.value;notify('Продано за '+s.value+' монет');s.cargo=0;s.value=0;save();ui()};document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,c=cost(k);if(s.cash>=c){s.cash-=c;s[k]++;save();ui()}});$('next').onclick=()=>{if(s.broken<goal())return;s.level++;s.broken=0;target=null;spawn();rig.position.set(0,0,5.5);save();ui();notify('Открыта новая глубина!')};$('bonus').onclick=()=>{if(Date.now()<s.bonusUntil)return;s.bonusUntil=Date.now()+60000;save();ui();notify('Демо-бонус: двойная стоимость новой руды на 60 секунд')};
@@ -429,7 +429,7 @@ for(let type=0;type<4;type++)for(let i=0;i<1;i++){
  const b={x,z,hx:3,hz:3.5};modules71.push({g,type,i,b});g.visible=false;
 }
 // Extend rear access with a connected road; keep the original unloading area intact.
-B6(expansion71,64,.2,90,0,-.16,85,concrete5);B6(expansion71,6,.08,106,0,.02,72,asphalt);for(let z=22;z<125;z+=4)B6(expansion71,.13,.025,1.8,0,.08,z,warning);
+B6(expansion71,64,.2,90,0,-.16,85,concrete5);
 for(let z=26;z<125;z+=12)for(const x of [-4,4]){B6(expansion71,.12,3.8,.12,x,1.9,z,steel);const lamp71=B6(expansion71,.55,.18,.35,x,3.8,z,window71);lights71.push(lamp71);}
 // Visible production line and stock piles near the existing plant.
 const line71=new T.Group();scene.add(line71);line71.position.set(-11,0,12.5);
@@ -530,8 +530,8 @@ const previous80=redesign;let biome80=-1,quality80=-1;redesign=function(dt,t){pr
 const world81=new T.Group();scene.add(world81);
 const fence81=mat(0x697b80),white81=mat(0xe4e5d9),red81=mat(0xb94032);
 // Connected access roads, crossing and turnaround at the rear.
-for(const z of [30,58,88,122]){B6(world81,26,.07,5,0,.09,z,asphalt);for(let x=-11;x<=11;x+=4)B6(world81,1.8,.025,.13,x,.14,z,warning);}
-B6(world81,6,.08,8,0,.09,124,asphalt);
+
+
 for(const z of [29.3,30.7])B6(world81,116,.10,.10,0,.17,z,steel);
 const gates81=[];for(const [x,z,a] of [[-3.5,26.8,0],[3.5,33.2,Math.PI]]){const g=new T.Group();world81.add(g);g.position.set(x,0,z);g.rotation.y=a;B6(g,.32,1.3,.32,0,.65,0,red81);const arm=new T.Group();g.add(arm);arm.position.y=1.25;for(let i=0;i<8;i++)B6(arm,.48,.13,.13,.24+i*.48,0,0,i%2?white81:red81);gates81.push(arm);}
 // Garage silhouettes, distinct yard fittings and fences.
@@ -579,8 +579,8 @@ ring82.visible=!!selected82&&!$('panel').hidden&&selected82.g.visible;if(ring82.
 // 8.3 Industrial Megapolis: additive visual upgrade, unchanged economy and storage.
 const city83=new T.Group();scene.add(city83);
 const road83=(x,z,w,d)=>B6(city83,w,.08,d,x,.18,z,asphalt);
-for(const z of [73,107]){road83(0,z,29,5);for(let x=-12;x<=12;x+=4)if(Math.abs(x)>3)B6(city83,1.8,.025,.13,x,.235,z,warning);}
-for(const x of [-10,10]){road83(x,90,4,34);for(let z=77;z<105;z+=4)B6(city83,.12,.025,1.5,x,.235,z,warning);}
+
+
 const sites83=new Map();
 for(const m of modules71){const g=m.g,parts=[],doors=[];const color=[amber51,steel,amber51,grass][m.type];
  for(let i=0;i<9;i++){const p=new T.Group();g.add(p);const y=3.4+Math.floor(i/3)*.65;const x=(i%3-1)*1.45;B6(p,1.3,.65,1.65,x,y,-.6,color);B6(p,1.05,.28,.06,x,y, .24,window71);B6(p,1.4,.12,1.8,x,y+.38,-.6,steel);p.visible=false;parts.push(p);}
@@ -603,8 +603,8 @@ const frame83=redesign;redesign=function(dt,t){frame83(dt,t);city83.visible=rig.
 // 9.0 expansion preview: additive visuals and management; original rates unchanged.
 const city90=new T.Group();scene.add(city90);
 const curb90=mat(0xc0c4bd), lawn90=mat(0x64865b), stripe90=mat(0xf4e4bc);
-for(const x of [-4,4]){B6(city90,1,.08,84,x,.13,82,curb90);for(let z=43;z<121;z+=8){B6(city90,2,.08,2,x*1.7,.1,z,lawn90);}}
-for(const z of [73,107])for(let i=0;i<7;i++)B6(city90,.4,.03,2,-2.4+i*.8,.25,z+3.1,stripe90);
+for(const x of [-4,4]){for(let z=43;z<121;z+=8){B6(city90,2,.08,2,x*1.7,.1,z,lawn90);}}
+
 repeatAsset('kenney-city-building-d.glb',city90,[[-25,48,0],[25,48,Math.PI]],4,3);
 repeatAsset('kenney81-tree_oak.glb',city90,[[-26,55,0],[26,55,0],[-26,80,0],[26,80,0],[-26,105,0],[26,105,0]],2,3);
 const signals90=[];for(const z of [73,107])for(const x of [-3.6,3.6]){B6(city90,.13,2.6,.13,x,1.3,z-3,steel);B6(city90,.4,.9,.35,x,2.8,z-3,dark);const lamps=[];for(let i=0;i<3;i++){const m=new T.MeshStandardMaterial({color:[0xf34a3c,0xf5bd32,0x3cde8a][i],emissive:[0xf34a3c,0xf5bd32,0x3cde8a][i]});lamps.push(m);mesh(new T.SphereGeometry(.12,8,6),m,x,3.05-i*.25,z-2.79,city90);}signals90.push(lamps);}
@@ -670,9 +670,9 @@ function loop902(x0,x1,z0,z1,r,reverse=false){
 const lanes902=[loop902(1.6,11.6,58,118,3),loop902(-11.6,-1.6,58,118,3,true)];
 const lengths902=lanes902.map(c=>c.getLength());
 // Lay a continuous ribbon under each lane, including the rounded corners.
-for(const c of lanes902){const v=[],idx=[];for(let i=0;i<=240;i++){const p=c.getPointAt(i/240),d=c.getTangentAt(i/240);for(const side of [-1,1])v.push(p.x+side*d.z*2.15,.29,p.z-side*d.x*2.15);if(i){const a=i*2;idx.push(a-2,a,a-1,a-1,a,a+1);}}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(idx);geo.computeVertexNormals();const m=new T.Mesh(geo,asphalt);m.material=asphalt.clone();m.material.side=T.DoubleSide;m.receiveShadow=true;logistics902.add(m);}
+
 // Connected garage apron and terminal access; keep original city objects.
-for(const m of modules71){const x=m.b.x,z=m.b.z;B6(logistics902,7,.08,4,x*.77,.23,z+6,asphalt);B6(logistics902,5,.08,7,x,.23,z+6,asphalt);}
+
 const phase902=[0,0];const signalStop902=[.21,.71];
 function advance902(u,step,red,stop){const distance=(stop-u+1)%1;return red&&distance<=step+.002?(u+Math.max(0,distance-.002))%1:(u+step)%1;}
 // Each lane is a convoy with fixed arc-length spacing. Stop the entire lane at red.
@@ -753,8 +753,8 @@ for(const o of logistics902.children){if(!o.isMesh||o.geometry.type!=='BufferGeo
 // Mark edges along actual route curves; leave junction mouths clear.
 const edgeGeo100=new T.BoxGeometry(.09,.018,1.05);const marks100=[];
 for(const c of lanes902)for(let i=0;i<100;i++){const u=i/100,p=c.getPointAt(u),d=c.getTangentAt(u);if([58,73,88,107,118].some(z=>Math.abs(p.z-z)<2.8))continue;for(const side of [-1,1])marks100.push({x:p.x+side*d.z*1.95,z:p.z-side*d.x*1.95,a:Math.atan2(d.x,d.z)});}
-const edges100=new T.InstancedMesh(edgeGeo100,white100,marks100.length);const dummy100=new T.Object3D();marks100.forEach((p,i)=>{dummy100.position.set(p.x,.312,p.z);dummy100.rotation.y=p.a;dummy100.updateMatrix();edges100.setMatrixAt(i,dummy100.matrix);});streets100.add(edges100);
-for(const z of [73,107]){for(const x of [-10,10]){for(let i=0;i<6;i++)block100(.28,.018,1.5,x-1.5+i*.6,.315,z+3.1,white100);block100(3.6,.02,.12,x,.318,z-3.1,white100);}}
+
+
 for(const x of [-15,15])for(const z of [64,82,100,116]){block100(.22,.2,3.8,x,.18,z,curb100);block100(.1,1.65,.1,x, .85,z+2.2,steel);block100(.65,.48,.08,x,1.7,z+2.2,sign100);block100(.36,.07,.09,x,1.7,z+2.15,white100);}
 // Parking bays outside moving lane loops.
 for(const x of [-23,23])for(const z of [60,90,120])for(let i=0;i<3;i++)block100(.08,.02,3.5,x-1.4+i*1.4,.17,z,white100);
@@ -770,9 +770,7 @@ const fleet102=trucks72.map((g,i)=>({g,i,u:0,v:0,wait:0}));
 // A dedicated garage service loop, separated from the western circulation loop.
 const route102=new T.CatmullRomCurve3([[17,77],[17,84],[13,88],[8,88],[5,84],[5,63],[8,59],[13,59],[17,64],[17,69],[17,73]].map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal');
 const length102=route102.getLength();
-const lane102=new T.BufferGeometry(),verts102=[],indices102=[];
-for(let i=0;i<=320;i++){const p=route102.getPointAt(i/320),d=route102.getTangentAt(i/320);for(const k of [-1,1])verts102.push(p.x+k*d.z*1.65,.34,p.z-k*d.x*1.65);if(i){const a=i*2;indices102.push(a-2,a,a-1,a-1,a,a+1);}}
-lane102.setAttribute('position',new T.Float32BufferAttribute(verts102,3));lane102.setIndex(indices102);lane102.computeVertexNormals();const surface102=new T.Mesh(lane102,new T.MeshStandardMaterial({color:0x39434b,roughness:.88,side:T.DoubleSide}));transport102.add(surface102);surface102.receiveShadow=true;
+
 // Replace solid garage facade with a drive-through shelter; keep the enterprise group and hit target.
 for(const o of garage102.g.children){if(!o.isMesh)continue;const p=o.geometry.parameters||{};if((p.width===5.2&&p.height===2.5)||(Math.abs(o.position.z-2.32)<.03)||(Math.abs(o.position.z-2.24)<.03))o.visible=false;}
 for(const x of [-2.5,2.5])B6(garage102.g,.25,3,4.4,x,1.5,0,steel);
@@ -827,7 +825,9 @@ function cleanPrefs105(v){return {fps:v?.fps===30?30:60,mode:['auto','eco','high
 let prefs105=cleanPrefs105(null);try{prefs105=cleanPrefs105(JSON.parse(localStorage.getItem(prefsKey105)))}catch{}
 function storePrefs105(){try{localStorage.setItem(prefsKey105,JSON.stringify(prefs105))}catch{}}
 let renderAt105=-Infinity, avg105=16.7, qualityAt105=0, ratio105=Math.min(devicePixelRatio,1.5);
-function render105(t){if(document.hidden)return;if(t-renderAt105<1000/prefs105.fps-1)return;renderAt105=t;renderer.render(scene,camera);}
+let renderDeadline115=null, renderRate115=0;
+function frameGate115(t,fps,deadline){const step=1000/fps;if(deadline===null||t-deadline>step*4)return [true,t+step];if(t+.6<deadline)return [false,deadline];return [true,deadline+step];}
+function render105(t){if(document.hidden){renderDeadline115=null;return;}if(renderRate115!==prefs105.fps){renderRate115=prefs105.fps;renderDeadline115=null;}const [draw,next]=frameGate115(t,prefs105.fps,renderDeadline115);renderDeadline115=next;if(draw){renderAt105=t;renderer.render(scene,camera);}}
 function validSave105(v){return !!v&&typeof v==='object'&&Object.keys(defaults).every(k=>Number.isFinite(v[k])&&v[k]>=0)&&['level','power','speed','capacity'].every(k=>Number.isInteger(v[k])&&v[k]>=1)&&v.workers<=3&&v.vehicle<=1&&['plant70','fleet70','rail70','land70'].every(k=>Number.isInteger(v[k])&&v[k]<=10);}
 const backupKey105=key+'-verified105';
 function backup105(){try{if(validSave105(s)){const raw=JSON.stringify(s);localStorage.setItem(backupKey105,raw);return true}}catch{}return false;}
@@ -841,3 +841,104 @@ const fingers105=new Map();let pinch105=0;const canvas105=$('scene');canvas105.a
 const oldNav105=navigation90;navigation90=function(){oldNav105();for(const m of modules71){const [,name]=specs82[m.type];action($('panelBody'),'Обзор: '+name,()=>{focus105=m;$('panel').hidden=true;overview105=true;applyHud105()})}};map.removeEventListener('click',oldNav105);map.addEventListener('click',navigation90);
 let backupAt105=0,mapAt105=0;const prior105=redesign;redesign=function(dt,t){prior105(dt,t);avg105=avg105*.98+dt*1000*.02;if(t-qualityAt105>2500){qualityAt105=t;const limit=prefs105.mode==='eco'?1:prefs105.mode==='high'?1.5:avg105>22?1:1.5;const ratio=Math.min(devicePixelRatio,limit,s.quality?1.5:1);if(ratio!==ratio105){ratio105=ratio;renderer.setPixelRatio(ratio);const r=canvas105.getBoundingClientRect();renderer.setSize(r.width,r.height,false)}renderer.shadowMap.enabled=!!s.quality&&prefs105.mode!=='eco';}if(prefs105.mode==='eco')rainGeo90.setDrawRange(0,80);else rainGeo90.setDrawRange(0,240);if(overview105||angle105){const x=focus105?focus105.b.x:rig.position.x,z=focus105?focus105.b.z:rig.position.z;camera.position.set(x+11*Math.cos(angle105)+15*Math.sin(angle105),19,z+15*Math.cos(angle105)-11*Math.sin(angle105));camera.lookAt(x,0,z);}if(t-backupAt105>60000){backupAt105=t;backup105()}if(t-mapAt105>200){mapAt105=t;const X=x=>50+(x-rig.position.x)*1.6,Y=z=>50+(z-rig.position.z)*3;mc.strokeStyle='#c2a76a';mc.lineWidth=1;mc.beginPath();mc.moveTo(X(-58),Y(30));mc.lineTo(X(58),Y(30));mc.stroke();for(const m of modules71){const x=X(m.b.x),y=Y(m.b.z);if(x>2&&x<98&&y>2&&y<98){mc.fillStyle='#ffcf70';mc.fillRect(x-2,y-2,4,4)}}}};
 backup105();window.addEventListener('pagehide',backup105);
+
+// 11.0: unified road footprint, one cell per location, no stacked road ribbons.
+const roads110=new T.Group();scene.add(roads110);
+const cell110=.25, cells110=new Set();
+function stamp110(x,z,r){for(let i=Math.floor((x-r)/cell110);i<=Math.floor((x+r)/cell110);i++)for(let j=Math.floor((z-r)/cell110);j<=Math.floor((z+r)/cell110);j++)if(Math.hypot((i+.5)*cell110-x,(j+.5)*cell110-z)<=r)cells110.add(i+','+j);}
+function segment110(x,z,X,Z,r){const n=Math.max(1,Math.ceil(Math.hypot(X-x,Z-z)/.12));for(let i=0;i<=n;i++)stamp110(x+(X-x)*i/n,z+(Z-z)*i/n,r);}
+segment110(0,14,0,122,2.5);
+for(const z of [30,58,73,88,107,118,122])segment110(-10,z,10,z,2);
+for(const x of [-10,10])segment110(x,58,x,122,2);
+for(let i=0;i<=1200;i++){const p=route102.getPointAt(i/1200);stamp110(p.x,p.z,1.85);}
+for(const m of modules71){const x=m.b.x,z=m.b.z+7;segment110(x,z,x<0?-10:10,z,1.85);segment110(x<0?-10:10,z,x<0?-10:10,m.b.z,1.85);}
+// 11.0 stage 2: connected peripheral service roads.
+for(const x of [-10,10]){segment110(x,122,x,132,2);segment110(x,132,0,132,2);}
+segment110(0,122,0,132,2.5);
+function meshCells110(cells,y,material){const v=[],uv=[],idx=[];for(const k of cells){const [i,j]=k.split(',').map(Number),x=i*cell110,z=j*cell110,a=v.length/3;for(const [X,Z] of [[x,z],[x,z+cell110],[x+cell110,z+cell110],[x+cell110,z]]){v.push(X,y,Z);uv.push(X/4,Z/4);}idx.push(a,a+1,a+2,a,a+2,a+3);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,material);m.receiveShadow=true;roads110.add(m);return m;}
+const edge110=new Set();for(const k of cells110){const [i,j]=k.split(',').map(Number);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const q=(i+a)+','+(j+b);if(!cells110.has(q))edge110.add(q);}}
+const road110mat=new T.MeshStandardMaterial({color:0x46515a,roughness:.92,map:detail901});meshCells110(cells110,.34,road110mat);meshCells110(edge110,.36,new T.MeshStandardMaterial({color:0xaeb6b4,roughness:.95}));
+for(let z=18;z<122;z+=4){if([30,58,73,88,107,118,122].some(q=>Math.abs(q-z)<4))continue;const m=B6(roads110,.1,.015,1.6,0,.355,z,white100);m.castShadow=false;}
+for(const m of pools81){m.position.y=.38;m.scale.setScalar(.85);}
+concrete5.map=detail901;concrete5.roughness=.95;concrete5.needsUpdate=true;
+repeatAsset('pro110-chimney-medium.glb',district901,[[-28,38,0],[28,38,0]],1.2,3.2);
+const prior110=redesign;redesign=function(dt,t){prior110(dt,t);roads110.visible=rig.position.z>-55;const daylight=.5+.5*Math.cos(day6*Math.PI*2);const light=T.MathUtils.smoothstep(daylight,.15,.8);sun.intensity=.12+1.65*light;hemi6.intensity=.28+.85*light;renderer.toneMappingExposure=.85+.25*light;dayLabel6.textContent=daylight>.55?'☀ День':'☾ Ночь';glow81.opacity=(1-light)*.48;road110mat.roughness=rain90.visible?.48:.92;};
+
+// 11.0 stage 2: peripheral utility district and fleet variants.
+const city112=new T.Group();scene.add(city112);
+for(const x of [-38,38])for(const z of [65,90,115]){
+ B6(city112,10,.12,12,x,.10,z,concrete5);
+ B6(city112,8,.08,2,x,.18,z+4,grass);
+ for(let i=0;i<4;i++)B6(city112,.08,.025,3,x-3+i*2,.19,z+1,white100);
+}
+repeatAsset('pro112-windmill.glb',city112,[[-38,65,0]],5,9);
+repeatAsset('pro112-solar-panel-landscape-group.glb',city112,[[-38,90,0],[-38,94,0]],5,2);
+repeatAsset('world5-water-tower.glb',city112,[[38,65,0]],4,7);
+repeatAsset('pro112-shipping-container-c.glb',city112,[[36,90,0],[40,90,0],[36,94,0]],3,3);
+repeatAsset('world5-building-p.glb',city112,[[38,115,0]],7,5);
+repeatAsset('pro112-tractor-shovel.glb',city112,[[-38,115,0]],3,2.5);
+const variants112=[];
+for(const o of fleet102){
+ const g=new T.Group();o.g.add(g);const file=['pro112-truck.glb','pro112-garbage-truck.glb','kenney-car-delivery.glb'][o.i%3];
+ const original=o.g.children.filter(c=>c!==g&&c.isGroup);
+ repeatAsset(file,g,[[0,0,0]],4.1,2.6);
+ const lamps=[];for(const x of [-.85,.85]){const m=new T.MeshStandardMaterial({color:0xffa500,emissive:0xffa500,emissiveIntensity:0});lamps.push(B6(g,.15,.13,.12,x,.75,-1.7,m));}
+ variants112.push({o,g,original,lamps});
+}
+const prior112=redesign;redesign=function(dt,t){prior112(dt,t);city112.visible=rig.position.z>-55;
+ for(const a of variants112){if(a.g.children.length>2){a.original.forEach(c=>c.visible=false);a.g.visible=true;}
+ const d=route102.getTangentAt(a.o.u),e=route102.getTangentAt((a.o.u+.025)%1),turn=d.z*e.x-d.x*e.z;
+ a.lamps.forEach((l,i)=>l.material.emissiveIntensity=(i===0?turn<-.12:turn>.12)&&Math.floor(t/350)%2?2:0);
+ }
+};
+
+// 11.0 stage 3: readable enterprise signs and independent visual equipment.
+const signs113=signs73.map(({m})=>({m,sprite:m.g.children.find(o=>o.isSprite)}));
+for(const {sprite} of signs113){if(!sprite)continue;sprite.material.depthTest=false;sprite.material.depthWrite=false;sprite.renderOrder=1000;}
+const equipment113=new Map();
+for(const m of modules71){const parts=[];for(let i=0;i<9;i++){const g=new T.Group();m.g.add(g);const x=(i%3-1)*1.45,z=-1.65+Math.floor(i/3)*1.35;g.position.set(x,5.55+Math.floor(i/3)*.65,z);B6(g,.85,.35,.85,0,0,0,[amber51,steel,amber51,grass][m.type]);B6(g,.55,.18,.55,0,.26,0,dark);parts.push(g);}equipment113.set(m,parts);}
+const station113=new T.Group();scene.add(station113);
+repeatAsset('pro113-box-long.glb',station113,[[15,34,0],[18,34,0]],1.8,1.3);
+repeatAsset('pro113-catwalk-corner.glb',station113,[[21,34,0]],2,2);
+repeatAsset('pro113-conveyor-bars-fence.glb',production903,[[-21,73,0]],1.3,1.2);
+const wagon113=[];for(let i=1;i<4;i++){const g=new T.Group();train6.add(g);g.position.set(i*4,0,0);for(const z of [-.88,.88])B6(g,2.9,.18,.08,0,1.7,z,i%2?amber51:steel);wagon113.push(g);}
+function tierCount113(level){return Math.max(0,Math.min(9,Math.floor(level)-1));}
+const previous113=redesign;let lastLabels113=-Infinity;
+redesign=function(dt,t){previous113(dt,t);station113.visible=rig.position.z>-55&&s.rail70>0;
+for(const [m,parts] of equipment113){const count=tierCount113(s[specs82[m.type][0]]);parts.forEach((g,i)=>g.visible=i<count);}
+if(t-lastLabels113>500){lastLabels113=t;for(const {m,sprite} of signs113){if(!sprite||!m.g.visible)continue;sprite.position.y=8.4;sprite.scale.set(5.5,1.375,1);}}
+};
+
+// 11.0 stage 4: independent mining observations and financial dashboard.
+const key114=key+'-observations114';
+function clean114(v){return {ores:Array.from({length:6},(_,i)=>Number.isSafeInteger(v?.ores?.[i])&&v.ores[i]>=0?v.ores[i]:0),history:Array.isArray(v?.history)?v.history.filter(x=>x&&Number.isFinite(x.delta)&&Number.isFinite(x.time)).slice(-200):[],worth:Array.isArray(v?.worth)?v.worth.filter(x=>x&&Number.isFinite(x.value)&&Number.isInteger(x.day)).slice(-30):[],week:Number.isInteger(v?.week)?v.week:-1,baseline:Number.isFinite(v?.baseline)&&v.baseline>=0?v.baseline:0,awards:Array.isArray(v?.awards)?v.awards.filter(Number.isInteger).slice(-52):[]};}
+function potential114(a){return Math.min(1+a[1]*2,a[0]*2,a[2]*3)*240+a[0]*4.8;}
+function ranking114(a,bases){return a.map((l,i)=>{const next=a.slice();next[i]=Math.min(10,l+1);const gain=potential114(next)-potential114(a),cost=l<10?bases[i]*(l+1):0;return {i,gain,cost,minutes:gain>0?cost/gain:null};}).sort((a,b)=>b.gain-a.gain);}
+let obs114=clean114(null);try{obs114=clean114(JSON.parse(localStorage.getItem(key114)))}catch{}
+function store114(){try{localStorage.setItem(key114,JSON.stringify(obs114))}catch{}}
+const names114=['Песчаник','Светлая порода','Каменная руда','Кристалл','Золото','Аметист'];
+const dig114=dig;dig=function(dt,auto=true){const candidate=target&&rocks.includes(target)?target:nearest(),before=s.cargo;dig114(dt,auto);if(candidate&&!rocks.includes(candidate)&&s.cargo>before&&Number.isInteger(candidate.type)&&candidate.type>=0&&candidate.type<6){obs114.ores[candidate.type]++;store114();}};
+const motor114=new T.Group();rig.add(motor114);motor114.position.set(0,.85,.75);repeatAsset('pro114-cog-b.glb',motor114,[[0,0,0]],.48,.48);
+const cab114=new T.Group();rig.add(cab114);for(const x of [-.65,.65]){B6(cab114,.08,.42,.08,x,1.35,.35,steel);B6(cab114,.1,.1,.65,x,1.55,.05,steel);}
+const tracks114=[];const trackMat114=new T.MeshBasicMaterial({color:0x51483b,transparent:true,opacity:.22,depthWrite:false});const trackGeo114=new T.PlaneGeometry(.48,.16);for(let i=0;i<48;i++){const o=new T.Mesh(trackGeo114,trackMat114);o.rotation.x=-Math.PI/2;o.visible=false;scene.add(o);tracks114.push(o);}
+let cursor114=0,lastTrack114=rig.position.clone(),lastCash114=s.cash,clock114=0;
+function worth114(){return s.cash+specs82.reduce((a,[k,n,b])=>a+b*s[k]*(s[k]+1)/2,0);}
+function sample114(){const now=Date.now(),d=Math.floor(now/86400000),w=Math.floor((d+3)/7);if(s.cash!==lastCash114){obs114.history.push({time:now,delta:s.cash-lastCash114});obs114.history=obs114.history.slice(-200);lastCash114=s.cash;}const row=obs114.worth.find(x=>x.day===d);if(row)row.value=worth114();else obs114.worth.push({day:d,value:worth114()});obs114.worth=obs114.worth.slice(-30);if(obs114.week!==w||s.units70<obs114.baseline){obs114.week=w;obs114.baseline=s.units70;}store114();}
+function minerals114(){panel('Энциклопедия минералов',p=>{names114.forEach((n,i)=>line905(p,n,obs114.ores[i]+' · базовая цена '+[3,4,5,10,20,35][i]));line905(p,'Учёт','Ручная и автоматическая добыча машиной с установки; рабочие не учитываются');action(p,'Назад',empire70);});}
+function finance114(){sample114();panel('Финансы · Professional',p=>{line905(p,'Баланс',Math.floor(s.cash));line905(p,'Стоимость: деньги + вложения',Math.floor(worth114()));const max=Math.max(1,...obs114.worth.map(x=>x.value));for(const row of obs114.worth.slice(-7)){line905(p,new Date(row.day*86400000).toISOString().slice(0,10),Math.floor(row.value));const bar=document.createElement('progress');bar.max=max;bar.value=row.value;bar.style.width='100%';p.append(bar);}const a=specs82.map(([k])=>s[k]);line905(p,'Потенциал цепочки / мин',potential114(a).toFixed(1));for(const r of ranking114(a,specs82.map(x=>x[2]))){line905(p,specs82[r.i][1]+' · прирост потенциала',r.gain.toFixed(1)+'/мин');line905(p,'Окупаемость при полной загрузке',r.minutes===null?'Нет прямого прироста':Math.ceil(r.minutes)+' мин');}line905(p,'История','Чистые изменения баланса за интервалы, не отдельные операции');for(const h of obs114.history.slice(-10).reverse())line905(p,new Date(h.time).toLocaleTimeString(),(h.delta>0?'+':'')+h.delta.toFixed(1));action(p,'История производства',finance104);action(p,'Назад',empire70);});}
+function weekly114(){sample114();panel('Еженедельная цель',p=>{const n=Math.max(0,Math.floor(s.units70-obs114.baseline));line905(p,'Переработать 500 единиц',Math.min(n,500)+'/500');const claimed=obs114.awards.includes(obs114.week);action(p,claimed?'Знак получен':'Получить знак недели',()=>{if(n>=500&&!obs114.awards.includes(obs114.week)){obs114.awards.push(obs114.week);obs114.awards=obs114.awards.slice(-52);store114();weekly114();}},claimed||n<500);line905(p,'Коллекция знаков',obs114.awards.length);action(p,'Ежедневный контракт',contracts905);action(p,'Назад',empire70);});}
+const empire114=empire70;empire70=function(){empire114();const p=$('panelBody');action(p,'Финансы Professional',finance114);action(p,'Энциклопедия минералов',minerals114);action(p,'Еженедельная цель',weekly114);};empireButton70.onclick=()=>empire70();
+const frame114=redesign;redesign=function(dt,t){frame114(dt,t);motor114.rotation.z+=dt*2;cab114.visible=s.power>=3;const dist=rig.position.distanceTo(lastTrack114);if(dist>.55){if(dist<3&&rig.position.z<0){for(const side of [-1,1]){const o=tracks114[cursor114++%tracks114.length];const a=rig.rotation.y,x=rig.position.x+side*.85*Math.cos(a),z=rig.position.z-side*.85*Math.sin(a);o.position.set(x,height61(x,z)+.035,z);o.rotation.set(-Math.PI/2,0,-a);o.visible=true;}}lastTrack114.copy(rig.position);}clock114+=dt;if(clock114>=5){clock114=0;sample114();}};
+window.addEventListener('pagehide',sample114);sample114();
+
+// 11.0 stage 5: independent HUD, road overview and rendering controls.
+const hide115=document.createElement('button');hide115.id='hide115';hide115.textContent='Скрыть HUD';hide115.setAttribute('aria-pressed','false');document.querySelector('main').append(hide115);
+function toggleHud115(){const hidden=document.body.classList.toggle('hidden115');hide115.textContent=hidden?'Вернуть HUD':'Скрыть HUD';hide115.setAttribute('aria-pressed',String(hidden));if(hidden){stopFloating();$('panel').hidden=true;}}
+hide115.onclick=toggleHud115;
+const map115=document.createElement('canvas');map115.width=map115.height=100;const ctx115=map115.getContext('2d');
+// A static overview derived from the actual unified road cells, not a second road layout.
+const mx115=x=>50+x*.72,mz115=z=>5+(z-14)*.72;
+ctx115.fillStyle='#12232d';ctx115.fillRect(0,0,100,100);ctx115.fillStyle='#84949b';for(const k of cells110){const [i,j]=k.split(',').map(Number);ctx115.fillRect(mx115(i*cell110),mz115(j*cell110),.4,.4);}
+ctx115.strokeStyle='#e2b765';ctx115.beginPath();ctx115.moveTo(mx115(-58),mz115(30));ctx115.lineTo(mx115(58),mz115(30));ctx115.stroke();
+const oldPanel115=panel;panel=function(title,body){oldPanel115(title,body);$('panel').classList.toggle('wide115',/импери|финанс/i.test(title));};
+let mapTime115=-Infinity;const oldFrame115=redesign;redesign=function(dt,t){oldFrame115(dt,t);if(t-mapTime115>=250&&rig.position.z>=0){mapTime115=t;mc.drawImage(map115,0,0);for(const m of modules71){mc.fillStyle='#ffd477';mc.fillRect(mx115(m.b.x)-2,mz115(m.b.z)-2,4,4);}mc.fillStyle='#55f1b1';mc.beginPath();mc.arc(mx115(rig.position.x),mz115(rig.position.z),2.5,0,Math.PI*2);mc.fill();}};

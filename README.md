@@ -30,3 +30,8 @@ Added contract tracking with non-monetary badge, enterprise throughput forecasts
 Stage 3: rail endpoint dwell, shared signal state, sleepers, pipe extensions, Kenney cog, hydraulic detail and cargo tip. Syntax and isolated rail simulation checked. No browser test.
 
 Stage 4: peripheral park, van, fans, separate production ledger, purchase observations and passive payback estimate. Node syntax and ledger tests passed; no browser test.
+
+## 11.0 stage 4
+Internal build; see STAGE-11.0-4.txt.
+
+11.0 RC: see STAGE-11.0-5.txt for limitations. Back up saves before replacing files.
