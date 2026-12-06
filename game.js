@@ -91,10 +91,10 @@ for(let i=0;i<10;i++)assetMap['facility-'+(i+1)+'.glb']=['world5-building-'+['k'
 Object.assign(assetMap,{'haul.glb':['kenney-car-truck.glb',2.5,2.1],'loader.glb':['kenney-car-truck-flat.glb',2.5,2.1],'processor.glb':['kenney-factory-machine-fortified.glb',2.6,2.2],'tank.glb':['kenney-city-detail-tank-large.glb',2.5,3]});
 function fitAsset(model,width,height){model.updateMatrixWorld(true);const b=new T.Box3().setFromObject(model),sz=b.getSize(new T.Vector3());const scale=Math.min(width/Math.max(sz.x,sz.z,.001),height/Math.max(sz.y,.001));model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);b.setFromObject(model);const c=b.getCenter(new T.Vector3());model.position.set(-c.x,-b.min.y,-c.z);}
 
-function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file+'?v=710',g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
+function installModel(file,parent,hide,position){const original=file;const spec=assetMap[file];if(spec)file=spec[0];loader.load('./'+file+'?v=720',g=>{const model=g.scene;if(spec)fitAsset(model,spec[1],spec[2]);model.position.add(position);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});hide.forEach(o=>o.visible=false);parent.add(model);modelStatus[file]=true;},undefined,e=>{modelStatus[file]=false;console.warn('GLB fallback',file,e);if(spec){delete assetMap[original];installModel(original,parent,hide,position);}});}
 const retained=new Set([rotor,bed,beacon,lamp,extra,armor,...tracks.map(t=>t.o)]);
 const vehicleModels=[];const fallbackRig=rig.children.filter(o=>!retained.has(o));
-for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file+'?v=710',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
+for(const [i,file] of ['miner.glb','miner-heavy.glb','miner-pro.glb'].entries())loader.load('./'+file+'?v=720',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.visible=false;rig.add(g.scene);vehicleModels[i]=g.scene;},undefined,()=>{});
 installModel('cutter.glb',rotor,[...rotor.children],new T.Vector3());
 installModel('processor.glb',industrial,industrial.children.filter(o=>o!==hopper&&o.position.x<-3.5&&o.position.z>5),new T.Vector3(-5,0,7));
 hopper.visible=false;base.visible=false;
@@ -166,7 +166,7 @@ const ngFrame=redesign;redesign=function(dt,t){ngFrame(dt,t);ngCliff.position.z=
 const demoBonus=$('bonus').onclick; $('bonus').onclick=async()=>{if(!window.spinMinerAds?.showRewarded){demoBonus?.();return;}if($('bonus').disabled)return;$('bonus').disabled=true;try{const earned=await window.spinMinerAds.showRewarded();if(earned===true)demoBonus?.();else notify('Реклама не завершена');}catch{notify('Реклама недоступна');}finally{ui();}};
 
 // 4.1: shared Kenney scenery, original simulation unchanged.
-function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file+'?v=710',g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,file==='world5-catwalk-straight.glb'?4.32:0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
+function repeatAsset(file,group,placements,width,height,hide=[]){loader.load('./'+file+'?v=720',g=>{fitAsset(g.scene,width,height);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});for(const [x,z,a] of placements){const holder=new T.Group();holder.position.set(x,file==='world5-catwalk-straight.glb'?4.32:0,z);holder.rotation.y=a;holder.add(g.scene.clone(true));group.add(holder);}hide.forEach(o=>o.visible=false);},undefined,e=>console.warn(file,e));}
 const newNature=new T.Group();scenery.add(newNature);
 const oldTrees=scenery.children.filter(o=>o.geometry===treeGeo||o.geometry===trunkGeo||o===foliage||o===trunks);
 for(let k=0;k<3;k++){const points=[];for(let i=k;i<24;i+=3)for(const side of [-1,1])points.push([side*(27+i%3),17-i*7,i*.8]);repeatAsset('kenney-nature-'+['tree_default','tree_detailed','tree_cone'][k]+'.glb',newNature,points,3.2,5,k===0?oldTrees:[]);}
@@ -454,3 +454,32 @@ const oldFrame71=redesign;let state71='';redesign=function(dt,t){oldFrame71(dt,t
 // Allow inspection of the newly built rear industrial district without changing mining limits.
 function settle71(){const now=Date.now();const seconds=Math.min(28800,Math.max(0,Math.floor((now-s.clock70)/1000)));if(seconds>0){cycle70(seconds);s.clock70=now;save();ui();}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){settle71();sample71=s.earned70;lastSample71=performance.now();}else{settle71();save();}});window.addEventListener('pagehide',()=>{settle71();save();});
+
+// 7.2 Industrial Revolution — visual layer, original economy and save schema retained.
+const world72=new T.Group();scene.add(world72);
+// Rebuild the continuous quarry surface and use the same height for vehicles and ore.
+const oldHeight72=height61;
+height61=function(x,z){const h=oldHeight72(x,z);return h*1.35;};
+for(let i=0;i<fp61.count;i++){const x=fp61.getX(i),z=fp61.getZ(i);fp61.setY(i,height61(x,z)-.2);}fp61.needsUpdate=true;floor61.computeVertexNormals();
+for(const r of rocks)r.o.position.y=.35+height61(r.o.position.x,r.o.position.z);
+const terrainTex72=map5.clone();terrainTex72.wrapS=terrainTex72.wrapT=T.RepeatWrapping;terrainTex72.repeat.set(8,100);terrainTex72.needsUpdate=true;fm61.map=terrainTex72;fm61.needsUpdate=true;
+const cliff72=mat(0x806f60),cliffPoints72=[];for(let i=0;i<100;i++)for(const side of [-1,1])cliffPoints72.push([side*(33+3*Math.sin(i)),1+2*Math.sin(i*.7),-i*6,5,5+2*Math.cos(i),4,i*.7]);const cliffs72=instances6(rockGeo,cliff72,cliffPoints72);world72.add(cliffs72);
+const plant72=new T.Group();world72.add(plant72);plant72.position.set(-15,0,66);
+repeatAsset('world5-building-o.glb',plant72,[[0,0,0]],8,5);B6(plant72,10,.2,9,0,0,0,concrete5);
+const crushers72=[];for(let i=0;i<2;i++){const g=new T.Group();plant72.add(g);g.position.set(-2+i*4,1,5);B6(g,2.4,.4,2,0,0,0,dark);for(const x of [-.6,.6]){const o=mesh(new T.CylinderGeometry(.55,.55,1.8,12),steel,x,.8,0,g);o.rotation.x=Math.PI/2;crushers72.push(o);}}
+const belts72=[];for(let i=0;i<3;i++){const g=new T.Group();plant72.add(g);g.position.set(5+i*2.5,0,3);repeatAsset('kenney-factory-conveyor-long-sides.glb',g,[[0,0,0]],3,1.3);g.position.y=i*.65;for(let j=0;j<3;j++){const o=mesh(dustGeo,rockMats[3+j],0,1,0,g);belts72.push({o,i,j});}}
+const station72=new T.Group();world72.add(station72);station72.position.set(12,0,35);repeatAsset('world5-catwalk-straight.glb',station72,[[0,0,0]],7,3);for(const x of [-3,3])B6(station72,.25,3,.25,x,1.5,0,steel);B6(station72,7,.2,2,0,3,0,amber51);
+const trucks72=[];for(let i=0;i<5;i++){const g=new T.Group();world72.add(g);repeatAsset('kenney-car-truck-flat.glb',g,[[0,0,0]],4.4,2.8);B6(g,2.1,.35,1.5,0,1.5,.4,amber51);trucks72.push(g);}
+const detail72=new T.Group();rig.add(detail72);for(const x of [-.75,.75]){B6(detail72,.11,.14,1.1,x,1.7,0,steel);B6(detail72,.15,.25,.25,x,1.45,-.7,lightMat42);for(let i=0;i<3;i++)B6(detail72,.12,.08,.2,x,.95,.1+i*.25,dark);}
+const built72=new Set(),buildStart72=new Map();let nav72=null,lastMap72=0;
+const navLabel72=document.createElement('button');navLabel72.id='nav72';navLabel72.textContent='Объекты';document.querySelector('main').append(navLabel72);
+const destinations72=[['Разгрузка',6.7,6.7],['Завод',-15,66],['Ж/Д станция',0,34],['Новые предприятия',0,85]];
+navLabel72.onclick=()=>panel('Навигация',p=>{for(const [name,x,z] of destinations72)action(p,name,()=>{nav72={name,x,z};$('panel').hidden=true;});action(p,'Отменить маршрут',()=>{nav72=null;$('panel').hidden=true;});});
+const navText72=document.createElement('div');navText72.id='navText72';document.querySelector('main').append(navText72);
+const previous72=redesign;redesign=function(dt,t){previous72(dt,t);const b=(s.level-1)%4;cliff72.color.setHex([0x99805f,0x985139,0x839fae,0x68527e][b]);plant72.visible=s.plant70>0&&rig.position.z>-35;station72.visible=rig.position.z>-45;for(const o of crushers72)o.rotateY(dt*(s.stock70>0?4:0));for(const {o,i,j} of belts72){o.visible=s.stock70>0;o.position.x=-1.1+(t*.001+j*.7)%2.2;}
+fleetGroup70.visible=false;trucks72.forEach((g,i)=>{g.visible=i<s.fleet70&&rig.position.z>-55;g.position.set(2,0,30+(t*.0015+i*15)%85);g.rotation.y=0;});
+for(const m of modules71){if(m.g.visible&&!built72.has(m)){built72.add(m);buildStart72.set(m,t);}if(m.g.visible){const f=Math.min(1,(t-(buildStart72.get(m)||0))/900);m.g.scale.y=Math.max(.08,f);}}
+navText72.textContent=nav72?`${nav72.name} · ${Math.round(Math.hypot(nav72.x-rig.position.x,nav72.z-rig.position.z))} м`:'';navText72.hidden=!nav72;
+if(t-lastMap72>200){lastMap72=t;for(const m of modules71){if(!m.g.visible)continue;const x=50+(m.b.x-rig.position.x)*1.6,y=50+(m.b.z-rig.position.z)*3;if(x>0&&x<96&&y>0&&y<96){mc.fillStyle='#ff9f45';mc.fillRect(x,y,4,4);}}if(nav72){mc.strokeStyle='#fff';mc.beginPath();mc.moveTo(50,50);mc.lineTo(Math.max(3,Math.min(97,50+(nav72.x-rig.position.x)*1.6)),Math.max(3,Math.min(97,50+(nav72.z-rig.position.z)*3)));mc.stroke();}}
+};
+document.querySelector('.cash').append(income71);
