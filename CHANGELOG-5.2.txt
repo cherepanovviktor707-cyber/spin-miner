@@ -1,0 +1,15 @@
+Vertex colors baked from embedded PNG using original UVs, converted sRGB to linear. Cache version 520. Disabled rock edge overlay. Raised catwalk. Adjusted cab materials. Runtime Safari not tested.
+world5-catwalk-straight.glb: 1 color accessors
+world5-building-p.glb: 1 color accessors
+world5-building-o.glb: 1 color accessors
+world5-water-tower.glb: 1 color accessors
+world5-catwalk-stairs.glb: 1 color accessors
+world5-building-n.glb: 1 color accessors
+world5-building-k.glb: 1 color accessors
+world5-chimney-large.glb: 1 color accessors
+world5-box-wide.glb: 1 color accessors
+world5-shipping-container-a.glb: 1 color accessors
+world5-building-l.glb: 1 color accessors
+world5-shipping-container-b.glb: 1 color accessors
+world5-conveyor-bars-high.glb: 1 color accessors
+world5-building-m.glb: 1 color accessors
