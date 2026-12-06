@@ -1,4 +1,4 @@
-# Spin Miner Empire 7.0 — Mining Tycoon
+# Spin Miner Empire 7.1 — Industrial Expansion
 
 Загрузите содержимое архива в корень существующего репозитория GitHub Pages. Не очищайте данные Safari. Ключ сохранения и формулы экономики сохранены из 4.2. Three.js загружается через CDN. Модели Kenney — CC0, лицензии приложены.
 
@@ -15,3 +15,6 @@ See CHANGELOG-6.3.txt. Runtime verification on iPhone required.
 
 ## 7.0
 See CHANGELOG-7.0.txt. New economy rates are provisional.
+
+## 7.1
+See CHANGELOG-7.1.txt. Upload all root files. Keep the same GitHub Pages origin and Safari storage.
